@@ -1,0 +1,1100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>MCAPS Core – Support App</title>
+<meta name="claude:search" content="A clickable website prototype of an internal Support App with an access request workflow. Visitors pick Report, Individual (Datamart/Tabular) or System (MI/SPN) access, step through multi-step forms with a stepper, review and submit, then track requests on a Request Access Dashboard. Clean white cards on a pale blue background with navy buttons, like an enterprise request portal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/400.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/500.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/600.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/inter@5.0.18/700.css">
+<style>
+:root{
+  color-scheme:light; --ink2:#3d3d3d; --red-ink:#b3261e; --orange-ink:#8a4b00;
+  --blue-200:#f2f5fc; --blue-300:#bcd2ee; --blue-500:#3376cd; --blue-700:#003e92; --blue-800:#001a68;
+  --n100:#fff; --n200:#fafafa; --n400:#e0e0e0; --n500:#bdbdbd; --n600:#888; --n700:#606060; --n800:#000;
+  --red:#d13438; --red-bg:#fdecea; --red-line:#ffc2ba; --green:#4caf7d; --green-bg:#f3f9ec; --green-line:#9fd8b4;
+  --orange:#e8902c; --orange-bg:#fff4e5;
+}
+*{box-sizing:border-box}
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light !important}
+button{color:#000;background-color:#fff}
+input,textarea,select{color:#000;background-color:#fff;caret-color:#000}
+::selection{background:var(--blue-300);color:#000}
+.svc h3,.atype b,.choice h3,.jump b,.opt,.step,.kv dt{color:#000}
+html,body{margin:0;background:var(--blue-200);color:#000;font-family:Inter,"Segoe UI",system-ui,sans-serif;font-size:14px}
+button{font-family:inherit;font-size:inherit;cursor:pointer}
+input,textarea,select{font-family:inherit;font-size:14px}
+a{color:var(--blue-700)}
+.inert{cursor:default}
+
+/* Navbar */
+.nav{position:sticky;top:0;z-index:20;height:88px;background:#fff;border-bottom:1px solid var(--n500);display:flex;align-items:center;justify-content:space-between;padding:0 25px 0 48px}
+.nav.form{padding-left:20px}
+.brand{display:flex;align-items:center;gap:18px}
+.logo{width:40px;height:40px;border-radius:8px;background:var(--blue-700);display:grid;place-items:center}
+.brand-text b{display:block;font-size:16px;font-weight:600;line-height:1.1}
+.brand-text small{display:block;font-size:11px;color:var(--n700);margin-top:2px}
+.brand .app{margin-left:40px;font-size:16px;font-weight:500;color:var(--n700)}
+.navback{display:flex;align-items:center;gap:18px;font-size:16px;font-weight:500;color:var(--n700);background:none;border:0;padding:8px}
+.navback:hover{color:#000}
+.navright{display:flex;align-items:center;gap:12px}
+.pill{white-space:nowrap;height:38px;padding:0 12px;border-radius:19px;border:1px solid var(--n500);background:#fff;color:var(--blue-700);font-size:14px}
+.pill.inert:hover{background:#fff}
+.pill.live:hover{background:var(--blue-200);border-color:var(--blue-700)}
+.avatar{width:48px;height:48px;border-radius:50%;background:var(--blue-700);color:#fff;font-weight:600;font-size:18px;display:grid;place-items:center}
+
+/* Layout */
+.wrap{width:1036px;max-width:calc(100% - 40px);margin:0 auto;padding:56px 0 80px}
+.card{background:#fff;border-radius:16px}
+h1.big{font-size:32px;font-weight:600;margin:0}
+.muted{color:var(--n700)}
+
+/* Home */
+.home-head{display:flex;align-items:baseline;gap:4px;margin:24px 0 28px}
+.home-head span{font-size:14px}
+.svc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px}
+.svc{background:#fff;border-radius:16px;padding:24px;min-height:220px;text-align:left;border:1px solid transparent;transition:.15s}
+.svc .ic{width:40px;height:40px;border-radius:6px;background:var(--blue-300);display:grid;place-items:center;margin-bottom:12px}
+.svc h3{font-size:16px;font-weight:600;margin:0 0 12px}
+.svc p{font-size:12px;line-height:16px;color:var(--n700);margin:0}
+.svc.live{cursor:pointer}
+.svc.live:hover{border-color:var(--blue-700);box-shadow:0 6px 18px rgba(0,62,146,.12);transform:translateY(-2px)}
+.dash-btns{display:flex;gap:16px;margin:32px 0 24px}
+.sec-btn{height:40px;padding:0 13px;border:2px solid var(--blue-700);border-radius:6px;background:#fff;color:var(--blue-700);font-size:14px}
+.sec-btn.live:hover{background:var(--blue-200)}
+.sec-btn.active,.sec-btn.live.active:hover{background:var(--blue-700);color:#fff}
+.sec-btn.live.active:hover{background:var(--blue-800)}
+.dash{background:#fff;border-radius:16px;padding:40px 24px 40px 40px;min-height:380px}
+.dash-top{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding-right:24px}
+.dash-top h2{font-size:20px;font-weight:600;margin:0 0 16px}
+.dash-top p{font-size:14px;color:var(--n700);margin:0;max-width:460px;line-height:20px}
+.seg{display:flex;background:var(--n400);border-radius:8px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;border-radius:6px;padding:6px 8px;font-size:12px;color:var(--ink2);display:flex;gap:8px;align-items:center}
+.seg button.on{background:#fff;border:1px solid var(--n500);color:#000}
+.count{min-width:18px;height:18px;border-radius:9px;background:var(--blue-300);color:var(--blue-700);font-size:10px;display:inline-grid;place-items:center;padding:0 5px}
+.cats{display:flex;gap:20px;margin:16px 0 28px}
+.cat{height:30px;border-radius:7px;border:1px solid var(--n500);background:#ececec;color:var(--ink2);font-size:12px;padding:0 8px;display:flex;align-items:center;gap:10px}
+.cat.on{background:#fff;border-color:var(--blue-700);color:#000}
+.tools{display:flex;align-items:center;gap:28px;margin-bottom:20px;position:relative}
+.tool{height:24px;border-radius:4px;border:1px solid var(--n600);background:#fff;font-size:11px;color:var(--ink2);display:flex;align-items:center;gap:5px;padding:0 8px}
+.tool.on{background:var(--blue-300);border-color:var(--blue-700);color:var(--blue-700)}
+.menu{position:absolute;top:26px;left:0;background:#fff;border:1px solid var(--n500);border-radius:6px;box-shadow:0 6px 18px rgba(0,0,0,.1);z-index:5;padding:4px;min-width:150px}
+.menu button{display:block;width:100%;text-align:left;border:0;background:none;padding:7px 10px;font-size:12px;border-radius:4px}
+.menu button:hover{background:var(--blue-200)}
+.row{display:grid;grid-template-columns:240px 1fr 180px 60px;align-items:center;border:1px solid var(--n500);border-radius:8px;padding:10px 24px 10px 16px;margin-bottom:10px;margin-right:24px}
+.row b{display:block;font-size:12px;font-weight:600}
+.row small{font-size:12px;color:var(--ink2)}
+.row .sub{font-size:11px;color:var(--ink2)}
+.status{justify-self:start;font-size:11px;border-radius:10px;padding:4px 8px;background:var(--orange-bg);color:var(--orange-ink);font-weight:500}
+.status.active{background:#e3f4ea;color:#1d7a46}
+.row a{font-size:12px;justify-self:end;cursor:pointer}
+.empty{display:grid;place-items:center;height:200px;color:var(--n700);font-size:14px}
+
+/* Chooser */
+.chooser{padding:56px 40px 40px;text-align:center}
+.chooser h1{font-size:32px;font-weight:600;margin:0 0 16px}
+.chooser .lead{font-size:18px;color:var(--n700);font-weight:500;line-height:26px;margin:0 auto 32px;max-width:700px}
+.atype{display:flex;align-items:center;gap:18px;width:100%;text-align:left;background:#fff;border:1px solid var(--n600);border-radius:16px;padding:33px 40px;margin-bottom:16px;transition:.15s}
+.atype:hover{border-color:var(--blue-700);background:var(--blue-200)}
+.atype .ic{width:40px;height:40px;border-radius:6px;background:var(--blue-300);display:grid;place-items:center;flex:none}
+.atype b{display:block;font-size:16px;font-weight:600;margin-bottom:8px}
+.atype span{font-size:14px;color:var(--n700)}
+.atype .chev{margin-left:auto}
+.note{display:flex;gap:22px;align-items:center;background:var(--blue-200);border-radius:16px;padding:20px 36px;text-align:left;font-size:14px;line-height:20px}
+.note svg{flex:none}
+.choice-grid{display:flex;flex-wrap:wrap;justify-content:center;gap:24px 40px;margin-bottom:52px}
+.choice{width:305px;min-height:229px;border:1px solid var(--n600);border-radius:16px;background:#fff;text-align:left;padding:24px;transition:.15s}
+.choice:hover{border-color:var(--blue-700);background:var(--blue-200)}
+.choice .ic{width:40px;height:40px;border-radius:6px;background:var(--blue-300);display:grid;place-items:center;margin-bottom:12px}
+.choice h3{margin:0 0 16px;font-size:16px;font-weight:600}
+.choice p{margin:0;font-size:12px;line-height:16px;color:var(--n700)}
+
+/* Loader */
+.loader{height:694px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.loader h2{font-size:20px;font-weight:600;margin:0 0 18px}
+.bar{width:425px;height:26px;border-radius:13px;background:var(--blue-200);position:relative;overflow:hidden}
+.bar i{position:absolute;right:8px;top:8px;width:10px;height:10px;border-radius:50%;background:var(--blue-700)}
+.bar u{position:absolute;left:0;top:0;bottom:0;background:var(--blue-300);border-radius:13px;width:26px;animation:fill 2.4s cubic-bezier(.4,0,.3,1) forwards}
+@keyframes fill{from{width:26px}to{width:100%}}
+.loader .muted{margin-top:12px}
+.warn-toast{position:absolute;bottom:56px;background:#fff;border-radius:22px;box-shadow:0 6px 16px rgba(0,0,0,.18);padding:12px 24px;font-size:14px;color:var(--ink2);display:flex;align-items:center;gap:20px}
+
+/* Stepper */
+.stepper{background:#fff;border-radius:16px;height:64px;display:flex;align-items:center;gap:16px;padding:0 28px 0 20px;margin-bottom:18px}
+.sline{flex:1;height:2px;background:#1f1f1f;min-width:24px;opacity:.75}
+.step{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;white-space:nowrap;background:none;border:0;padding:0;color:#000}
+.step .dot{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--blue-700);display:grid;place-items:center;color:var(--blue-700);font-size:16px;font-weight:500;background:#fff}
+.step.done .dot{background:var(--blue-700)}
+.step.done,.step.cur{color:var(--blue-700)}
+.step.cur .dot{color:#fff;font-weight:600;background:var(--blue-700);box-shadow:0 0 0 4px var(--blue-300)}
+.step.done{cursor:pointer}
+.stepinfo{border:1px solid var(--blue-700);background:#eef3fb;border-radius:8px;min-height:44px;display:flex;align-items:center;gap:12px;padding:8px 16px;margin-bottom:22px;font-size:14px}
+.stepinfo b{color:var(--blue-700);font-weight:600}
+.stepinfo .sdash{width:24px;height:1px;background:#000;flex:none}
+.stepinfo span{font-weight:400;color:#000}
+.panel{background:#fff;border-radius:16px;padding:32px 40px 40px}
+.panel h2{font-size:20px;font-weight:600;margin:0 0 14px}
+.panel .desc{font-size:14px;color:var(--n700);line-height:20px;margin:0 0 20px}
+.panel h2.sp{margin-top:48px}
+.fld{margin:0 0 18px;padding-left:5px}
+.lbl{display:block;font-size:14px;margin-bottom:10px;line-height:18px}
+.lbl.strong{font-size:16px;font-weight:500}
+.req{color:var(--red-ink)}
+.inp{width:100%;height:40px;border:1px solid var(--n600);border-radius:6px;padding:0 14px;font-size:15px;outline:none;background:#fff}
+.inp:hover{border-color:var(--n600)}
+.inp:focus{border-color:var(--blue-700);box-shadow:0 0 0 2px var(--blue-300)}
+.inp.err,.ta-wrap.err,.dd-btn.err{border-color:var(--red)}
+.errmsg{color:var(--red-ink);font-size:12px;margin-top:6px}
+.search-inp{position:relative}
+.search-inp>svg{position:absolute;left:14px;top:12px}
+.search-inp .inp{padding-left:36px}
+.half{max-width:605px}
+.tgl-row{display:flex;align-items:center;gap:16px;margin:0 0 18px;padding-left:5px}
+.tgl-row .lbl{margin:0}
+.tgl{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink2)}
+.switch{width:50px;height:24px;border-radius:12px;background:var(--n600);border:0;position:relative;transition:.15s;padding:0}
+.switch:after{content:"";position:absolute;left:4px;top:4px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch.on{background:var(--blue-700)}
+.switch.on:after{left:30px}
+.chips{display:flex;flex-wrap:wrap;gap:12px}
+.chip{height:38px;padding:0 12px;border:1px solid var(--n600);border-radius:6px;background:#fff;color:var(--ink2);font-size:14px}
+.chip:hover{border-color:var(--n600)}
+/* chips may hold long options */
+.chip{height:auto;min-height:38px;padding:8px 12px;text-align:left;line-height:1.3}
+.hint{font-size:12px;color:var(--ink2);margin-left:6px}
+.chip.on{border-color:var(--blue-700);color:var(--blue-700);background:var(--blue-200)}
+.dd{position:relative}
+.dd-btn{width:100%;height:40px;border:1px solid var(--n600);border-radius:6px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 14px 0 12px;font-size:14px;color:var(--n700);text-align:left}
+.dd-btn{color:var(--ink2)}.dd-btn.val{color:#000}
+::placeholder{color:#6b6b6b;opacity:1}
+.dd-btn span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.dd-btn svg{flex:none;margin-left:8px}
+.dd-list{position:absolute;left:0;right:0;top:44px;background:#fff;border:1px solid var(--n500);border-radius:6px;box-shadow:0 8px 20px rgba(0,0,0,.12);z-index:10;padding:6px;max-height:300px;overflow:auto}
+.opt{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:4px;font-size:14px}
+.opt:hover{background:var(--blue-200)}
+.opt .box{width:16px;height:16px;border:1px solid var(--n600);border-radius:3px;flex:none;display:grid;place-items:center}
+.opt.on .box{background:var(--blue-700);border-color:var(--blue-700)}
+.opt.on.single{color:var(--blue-700);font-weight:500}
+.ta-wrap{border:1px solid var(--n600);border-radius:6px;position:relative;background:#fff}
+.ta-wrap:focus-within{border-color:var(--blue-700);box-shadow:0 0 0 2px var(--blue-300)}
+.ta{width:100%;min-height:96px;border:0;outline:0;resize:vertical;padding:12px 12px 8px;border-radius:6px 6px 0 0;line-height:20px;display:block;background:transparent}
+.wc{display:block;text-align:right;font-size:14px;color:var(--red-ink);padding:6px 12px 8px;border-top:1px solid var(--n400);pointer-events:none}
+.wc.ok{color:#1d7a46}
+.crit{margin-top:8px;background:var(--n400);border-radius:6px;overflow:hidden}
+.crit>button{width:100%;height:48px;border:0;background:none;display:flex;align-items:center;justify-content:space-between;padding:0 16px 0 12px;font-size:13px;color:var(--ink2)}
+.crit .body{background:#fff;border:1px solid var(--n400);border-top:0;padding:16px 20px;font-size:13px;line-height:20px;border-radius:0 0 6px 6px}
+.crit .body h4{margin:0 0 6px;font-size:13px;font-weight:600}
+.crit .body ul{margin:0 0 14px;padding-left:20px}
+.crit .body p{margin:0;color:var(--n700)}
+.stepper-num{display:flex;align-items:center;gap:10px}
+.rb{width:24px;height:24px;border-radius:50%;border:0;background:var(--n400);display:grid;place-items:center;padding:0}
+.rb:hover{background:var(--n500)}
+.num{width:36px;height:38px;border:1px solid var(--n600);border-radius:6px;text-align:center;font-size:14px}
+.inline{display:flex;align-items:center;gap:40px;flex-wrap:wrap}
+.attest{height:440px;overflow:auto;border:1px solid var(--n500);border-radius:8px;padding:20px 24px;font-size:14px;line-height:22px;color:var(--n700);margin-bottom:24px}
+.chk{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:500;cursor:pointer;user-select:none}
+.chk .box{width:22px;height:22px;border:2px solid var(--blue-700);border-radius:4px;display:grid;place-items:center}
+.chk.on .box{background:var(--blue-700)}
+.foot{display:flex;justify-content:space-between;margin-top:24px}
+.btn{height:40px;padding:0 14px;border-radius:6px;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.btn.pri{background:var(--blue-700);color:#fff;border:0}
+.btn.pri:hover{background:var(--blue-800)}
+.btn.pri:disabled{background:var(--n400);color:var(--n700);cursor:not-allowed}
+.btn.sec{background:#fff;color:var(--blue-700);border:1px solid var(--blue-700)}
+.btn.sec:hover{background:var(--blue-200)}
+.btn.sm{height:34px;font-size:12px}
+
+/* Approval cards */
+.appr-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;gap:16px}
+.srch{position:relative;flex:1}
+.srch .inp{border-radius:20px;height:36px;padding-left:38px;font-size:13px}
+.srch>svg{position:absolute;left:13px;top:11px}
+.srch .x{position:absolute;right:10px;top:7px;border:0;background:none;padding:2px}
+.need{border:1px solid var(--red-ink);background:var(--red-bg);color:var(--red-ink);font-weight:500;border-radius:6px;padding:9px 12px;font-size:12px;white-space:nowrap}
+.need.ok{border-color:var(--green);background:var(--green-bg);color:#1d7a46}
+.tagdd{height:36px;border:1px solid var(--n600);border-radius:6px;background:#fff;padding:0 12px;font-size:12px;color:var(--ink2)}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.ac{border:1px solid var(--red-line);border-radius:12px;padding:16px;background:#fff;display:flex;flex-direction:column;min-height:242px;position:relative;text-align:left}
+.ac.ok{border-color:var(--n500);background:var(--n200)}
+.ac.sel{outline:2px solid var(--blue-700);outline-offset:-1px}
+.ac.pick{cursor:pointer}
+.ac .meta{font-size:11px;margin-bottom:8px;color:#000;display:flex;align-items:center;gap:4px}
+.ac .meta.exp{color:var(--red-ink);font-weight:500}
+.ac .meta.soon{color:var(--ink2)}
+.ac .meta.chk{color:var(--blue-700);font-weight:500}
+.ac .ph{height:80px;border:1px dashed var(--n700);border-radius:4px;display:grid;place-items:center;font-size:56px;color:var(--n700);font-weight:300;margin-bottom:10px}
+.ac.ok .ph{border:0;background-image:linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%),linear-gradient(45deg,#eee 25%,transparent 25%,transparent 75%,#eee 75%);background-size:32px 32px;background-position:0 0,16px 16px;font-size:0}
+.ac h4{margin:0 0 6px;font-size:13px;font-weight:600}
+.ac .s{font-size:11px;margin-bottom:6px;color:var(--ink2)}
+.ac .r{font-size:11px;color:var(--red-ink)}
+.ac.ok .r{color:#1d7a46}
+.ac .acts{margin-top:auto;display:flex;gap:8px;justify-content:flex-end;padding-top:12px}
+.ac .acts button{height:32px;border-radius:6px;font-size:13px;padding:0 12px;white-space:nowrap}
+.ac .acts{flex-wrap:wrap}
+.ag.sys{grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:16px}
+.ag.sys .ac{min-height:0;padding:20px}
+.ag.sys .ph{height:120px;flex-direction:column;gap:4px;display:flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid var(--n500);background:#fff}
+.ag.sys .ph .q{font-size:56px;line-height:1;color:var(--n700);font-weight:300}
+.ag.sys .ph small{font-size:12px;color:var(--ink2)}
+.ag.sys .ac.ok .ph{background:#fff;font-size:inherit}
+.ph.doc img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+.ph.file span{font-size:12px;color:var(--ink2);max-width:90%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph.mini{align-items:stretch!important;justify-content:flex-start!important;padding:12px 14px;gap:7px!important}
+.ph.mini i{display:block;height:6px;border-radius:3px;background:#e3e8f2}.ph.mini i.s{width:60%}
+.ph.reason{align-items:flex-start!important;justify-content:flex-start!important;padding:10px 12px;text-align:left}
+.ph.reason b{font-size:11px}.ph.reason span{font-size:12px;color:var(--ink2);overflow:hidden;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical}
+.ttl{display:flex;justify-content:space-between;align-items:center;margin:4px 0 0}
+.ttl h4{margin:0;font-size:15px}
+.tip{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;cursor:help}
+.tip:focus{outline:2px solid var(--blue-700)}
+.pbar{height:6px;border-radius:3px;background:var(--n400);margin-bottom:24px;overflow:hidden}
+.pbar i{display:block;height:100%;background:var(--blue-700);border-radius:3px;transition:width .3s}
+.modal{position:relative}
+.modal.wide{width:min(640px,92vw);padding:32px}
+.modal.wide h3{font-size:22px;font-weight:600;margin:0 36px 8px 0}
+.modal.wide p{font-size:15px;line-height:22px}
+.mx{position:absolute;right:20px;top:24px;border:0;background:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center}
+.mx:hover{background:var(--blue-200)}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:170px;border:2px dashed var(--blue-500);border-radius:10px;background:var(--blue-200);cursor:pointer;text-align:center;padding:16px}
+.drop b{color:var(--blue-700);font-size:15px}.drop small{font-size:13px;color:var(--ink2)}
+.drop:hover,.drop.over{background:#e6eefa;border-color:var(--blue-700)}
+.drop:focus-visible{outline:2px solid var(--blue-700);outline-offset:2px}
+.drop.err{border-color:var(--red-ink)}
+.drop.has img{max-height:80px;max-width:60%;border-radius:6px}
+.mdate{max-width:300px;height:48px}
+.mta{height:120px;padding:12px 14px;resize:vertical;line-height:20px}
+.modal.wide .foot{margin-top:28px;gap:12px}
+.modal.wide .btn{height:46px;padding:0 22px;font-size:16px}
+.ab-o{background:#fff;border:1px solid var(--blue-700);color:var(--blue-700)}
+.ab-f{background:var(--blue-700);border:1px solid var(--blue-700);color:#fff}
+.ab-d{background:#e6eefa;border:1px solid var(--blue-300);color:var(--blue-700);font-weight:500;cursor:default!important}
+.ac .flag{position:absolute;right:16px;top:135px;width:12px;height:12px;border-left:1px solid #000;border-top:1px solid #000}
+.showall{width:100%;height:42px;border:1px solid var(--n600);font-weight:500;border-radius:6px;background:#fff;color:var(--blue-700);font-size:12px;margin:20px 0}
+.about{background:var(--blue-200);border-radius:16px;padding:22px 36px;display:flex;gap:22px;align-items:flex-start;font-size:14px;line-height:22px}
+
+/* Review */
+.rv-box{border:1px solid var(--n500);border-radius:6px;background:var(--blue-200);padding:24px 32px 24px}
+.rv-box h2{margin:0 0 10px;font-size:20px;font-weight:600}
+.jumps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:20px;margin-top:10px}
+.rv{padding:28px 32px 36px}
+.rv>h2{font-size:20px;margin:0 0 8px}
+.rv>.desc{font-size:14px;margin:0 0 14px}
+.jump{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--n600);border-radius:16px;padding:24px 20px;text-align:left;transition:.15s}
+.jump:hover{border-color:var(--blue-700)}
+.jump.on{border-color:var(--blue-700);background:#eef3fb}
+.jump .dot{width:34px;height:34px;border-radius:50%;border:0;background:var(--blue-700);display:grid;place-items:center;color:#fff;font-weight:600;font-size:16px;flex:none}
+.jump small{display:block;color:var(--ink2);font-size:13px;margin-bottom:2px}
+.jump b{font-size:16px;font-weight:600}
+.yr{padding:28px 10px 0}
+.editb{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 14px;border-radius:6px;border:1px solid var(--blue-700);background:#eef3fb;color:var(--blue-700);font-size:13px}
+.editb:hover{background:#e0eaf8}
+.yr-head{display:flex;justify-content:space-between;align-items:center}
+.yr h2{font-size:20px;font-weight:600;margin:0}
+.yr h3.rv-h{color:var(--blue-700);font-size:15px;font-weight:600;margin:22px 0 14px;padding:0 0 12px 0;border-bottom:1px solid var(--n400);position:relative}
+.yr h3.rv-h:before{content:'';display:inline-block;width:2px;height:18px;background:var(--blue-700);vertical-align:-3px;margin-right:10px}
+.kv{display:grid;grid-template-columns:1fr;gap:0}
+.kv div{padding:7px 0}
+.kv dt{font-size:12px;font-weight:400;color:var(--ink2);margin-bottom:3px}
+.kv dd{margin:0;font-size:14px;color:#000;white-space:pre-wrap}
+.kv dd.none{color:var(--n700);font-style:italic}
+
+/* Success */
+.success{height:694px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.success .tick{width:72px;height:72px;border-radius:50%;background:var(--green);display:grid;place-items:center;margin-bottom:24px}
+.success h1{font-size:28px;font-weight:600;margin:0 0 14px}
+.success p{max-width:520px;color:var(--n700);font-size:16px;line-height:24px;margin:0 0 32px}
+.success .btns{display:flex;gap:16px}
+
+/* Details */
+.banner{border:1px solid var(--green-line);background:var(--green-bg);border-radius:16px;padding:18px 40px;display:flex;gap:22px;align-items:center;margin-bottom:22px}
+.banner b{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.dcard{background:#fff;border-radius:16px;padding:36px 40px}
+.dcard h2{font-size:20px;font-weight:600;margin:0}
+.facts{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;row-gap:16px;margin:24px 0 28px}
+.fact{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.fact span:first-child{font-size:14px;color:var(--n700)}
+.fact span:last-child{font-size:11px;text-align:right}
+.tagb{border-radius:10px;padding:4px 8px;font-size:10px;font-weight:600}
+.tag-type{background:var(--blue-300);color:var(--blue-700)}
+.tag-pend{background:var(--orange-bg);color:var(--orange-ink);font-weight:600}
+.just{font-size:14px;color:var(--n700);margin-bottom:4px}
+.just+p{margin:0 0 36px;font-size:14px;line-height:20px}
+.dacts{display:flex;gap:12px;flex-wrap:wrap}
+.dacts .sec-btn{display:flex;align-items:center;gap:8px}
+.prog{background:#fff;border-radius:16px;padding:24px;margin-bottom:18px}
+.prog h2,.mine h2{font-size:20px;font-weight:600;margin:0 0 12px}
+.ps{display:grid;grid-template-columns:22px 1fr;column-gap:10px;margin-bottom:10px}
+.ps b{font-size:14px;font-weight:600}
+.ps small{grid-column:2;font-size:12px;color:var(--ink2);margin-top:4px}
+.ps .c{width:22px;height:22px;border-radius:50%;display:grid;place-items:center}
+.c.done{background:var(--green)}
+.c.cur{border:2px solid var(--blue-700);box-shadow:inset 0 0 0 3px #fff;background:var(--blue-700)}
+.c.todo{border:1.5px solid var(--n600)}
+.mine{background:#fff;border-radius:16px;padding:24px;min-height:312px}
+.mine .row{grid-template-columns:1fr auto;margin-right:0;padding:10px 12px}
+
+/* Auto-filled fields */
+.inp.auto{background:#e8f0fc;border-color:var(--blue-500);color:var(--blue-800)}
+.tgl-row.auto{background:#e8f0fc;border:1px solid var(--blue-300);border-radius:8px;padding:8px 12px;width:fit-content;max-width:100%}
+.autotag{display:inline-block;margin-left:8px;font-size:11px;font-weight:600;color:var(--blue-700);background:#e8f0fc;border:1px solid var(--blue-300);border-radius:10px;padding:1px 8px;vertical-align:2px}
+.autohint{font-size:13px;color:var(--blue-700);margin-top:8px}
+.autohint.muted{color:var(--ink2)}
+.autohint .sample{font-size:12px;color:var(--n700)}
+/* People search */
+.search-inp{position:relative}
+.ulist{position:absolute;left:0;right:0;top:44px;z-index:15;background:#fff;border:1px solid var(--n600);border-radius:8px;box-shadow:0 10px 24px rgba(0,0,0,.14);padding:6px;max-height:320px;overflow:auto}
+.uopt{display:flex;align-items:center;gap:12px;padding:8px 10px;border-radius:6px;cursor:pointer}
+.uopt.on,.uopt:hover{background:#e8f0fc}
+.uopt .av{width:32px;height:32px;border-radius:50%;background:var(--blue-700);color:#fff;font-size:12px;font-weight:600;display:grid;place-items:center;flex:none}
+.uopt b{display:block;font-size:14px;font-weight:600;color:#000}
+.uopt small{display:block;font-size:12px;color:var(--ink2)}
+.uempty{padding:10px;font-size:13px;color:var(--ink2)}
+/* Every button keeps its label on one line */
+button,.btn,.sec-btn,.pill,.chip,.tool,.cat,.tagdd,.editb,.jump,.ab-o,.ab-f,.ab-d{white-space:nowrap}
+.chip{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.ac .acts,.dacts,.dash-btns,.foot,.chips .chip{flex-wrap:nowrap}
+.dash-btns{overflow-x:auto;padding-bottom:2px}
+.dacts{overflow-x:auto}
+.jump b,.jump small{white-space:nowrap}
+/* Cards that are buttons: content starts at the top and text wraps like the other cards */
+button.svc,button.choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;white-space:normal;font:inherit;color:#000}
+button.atype{white-space:normal;font:inherit}
+button.svc p,button.choice p,button.atype span{white-space:normal}
+/* Report selection cards */
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px;margin-top:8px}
+.rc{position:relative;border:1px solid var(--red-line);border-radius:12px;background:#fff;padding:18px 20px 22px;cursor:pointer;transition:.15s;text-align:left}
+.rc:hover{border-color:var(--blue-500);box-shadow:0 4px 14px rgba(0,62,146,.1)}
+.rc:focus-visible{outline:2px solid var(--blue-700);outline-offset:2px}
+.rc.on{border:2px solid var(--blue-700);padding:17px 19px 21px;background:#f6f9fe}
+.rbox{display:grid;place-items:center;width:16px;height:16px;border:1px solid var(--n600);border-radius:3px;background:#fff;margin-bottom:10px}
+.rc.on .rbox{background:var(--blue-700);border-color:var(--blue-700)}
+.rc .ph{height:100px;border:1px dashed var(--n700);border-radius:4px;display:grid;place-items:center;margin-bottom:12px;background:#fff}
+.rc .ph .q{font-size:60px;line-height:1;color:var(--n700);font-weight:300}
+.rc .ttl h4{font-size:15px;font-weight:600}
+.rc .grp{font-size:12px;color:var(--ink2);margin-top:4px}
+.about .ah{display:block;font-size:16px;font-weight:600;margin-bottom:4px}
+.about .an{color:var(--blue-700);font-weight:600;margin-bottom:2px}
+/* Card action buttons fill the card width without overflowing */
+.ac .acts{flex-wrap:nowrap;width:100%}
+.ac .acts button{flex:1 1 0;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.rc.more{display:none}
+.odiv{grid-column:1/-1;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600;color:var(--ink2);margin:6px 0 -2px}
+.odiv:before,.odiv:after{content:'';flex:1;height:1px;background:var(--n500)}
+.sortnote{margin:-4px 0 10px;font-size:13px;color:var(--ink2)}
+/* Progress bar connector lines */
+.sline{flex:1 1 24px;height:2px;min-width:16px;background:#b8b8b8;opacity:1;border-radius:1px}
+.sline.on{background:var(--blue-700)}
+/* Narrow panels */
+.navback span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:40vw}
+@media(max-width:1100px){.pill{font-size:12px;height:32px;padding:0 10px}.navright{gap:8px}.nav{padding:0 16px}}
+@media(max-width:900px){.pill.inert{display:none}.dgrid{grid-template-columns:1fr}.facts{grid-template-columns:1fr}
+ .stepper{gap:10px;padding:0 16px}.step{font-size:13px;gap:8px}.step .dot{width:30px;height:30px;font-size:14px}.sline{min-width:10px}
+ .stepinfo{height:auto;flex-wrap:wrap;padding:10px 16px;font-size:14px}.stepinfo b{margin-right:12px}
+ .panel{padding:24px 20px 28px}.chooser{padding:36px 20px 24px}.atype{padding:20px}
+ .row{grid-template-columns:1fr auto;row-gap:6px;margin-right:0}.dash{padding:28px 20px}.dash-top{flex-wrap:wrap;padding-right:0}
+ .brand .app{margin-left:12px}.appr-top{flex-wrap:wrap}.half{max-width:none}}
+@media(max-width:680px){.step:not(.cur) .lbl-t{display:none}}
+@media(max-width:900px){.stepinfo .sdash{display:none}}
+/* Toast & modal */
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:#1f1f1f;color:#fff;border-radius:8px;padding:12px 20px;font-size:14px;z-index:50;box-shadow:0 8px 24px rgba(0,0,0,.25);animation:tin .2s}
+@keyframes tin{from{opacity:0;transform:translate(-50%,8px)}}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.35);display:grid;place-items:center;z-index:40}
+.modal{background:#fff;border-radius:16px;padding:28px 32px;width:440px}
+.modal h3{margin:0 0 8px;font-size:18px}
+.modal p{margin:0 0 16px;color:var(--n700);line-height:20px}
+.modal .foot{margin-top:16px;justify-content:flex-end;gap:12px}
+.ret{position:fixed;right:24px;bottom:24px;z-index:30}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+(function(){
+"use strict";
+/* ---------- icons ---------- */
+const I={
+ home:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1z"/></svg>',
+ back:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2"><path d="M15 4 7 12l8 8"/></svg>',
+ chevR:'<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="m9 5 7 7-7 7"/></svg>',
+ chevD:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>',
+ chevU:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 15 6-6 6 6"/></svg>',
+ next:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 5 7 7-7 7"/></svg>',
+ prev:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 5-7 7 7 7"/></svg>',
+ newdoc:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><path d="M14 3H6a1 1 0 0 0-1 1v8M14 3l5 5v12a1 1 0 0 1-1 1h-6M14 3v5h5"/><circle cx="7" cy="17" r="4" fill="#003e92" stroke="none"/><path d="M7 15v4M5 17h4" stroke="#fff"/></svg>',
+ plus:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8M8 12h8"/></svg>',
+ warn:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><path d="M12 4 3 20h18z" stroke-linejoin="round"/><path d="M12 10v5M12 17.5v.5"/></svg>',
+ key:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><circle cx="15" cy="9" r="5"/><circle cx="16" cy="8" r="1.2"/><path d="m11.5 12.5-7 7M7 17l2 2M5.5 18.5 7 20"/></svg>',
+ chart:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><path d="M4 20h16M7 20V12h3v8M10.5 20V6h3v14M14 20v-9h3v9"/></svg>',
+ reload:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.6"><path d="M5 12a7 7 0 1 0 2.1-5"/><path d="M5 4v4h4"/></svg>',
+ info:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.4"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ infoB:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ infoS:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#606060" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>',
+ search:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#606060" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg>',
+ x:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="m6 6 12 12M18 6 6 18"/></svg>',
+ check:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ checkS:'<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ checkC:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#3376cd" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+ bigcheck:'<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+ greencheck:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4caf7d" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></svg>',
+ pencil:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>',
+ bell:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 18h16M6 18a6 6 0 0 1 12 0M12 9V7M10 7h4"/></svg>',
+ upload:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="1.8"><path d="M12 15V4M7 9l5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>',
+ fileDoc:'<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#003e92" stroke-width="1.5"><path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M8 13h8M8 17h6"/></svg>',
+ minus:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#606060" stroke-width="2.4"><path d="M6 12h12"/></svg>',
+ plusS:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#606060" stroke-width="2.4"><path d="M6 12h12M12 6v12"/></svg>',
+ filter:'<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 6h18M7 12h10M10 18h4"/></svg>',
+ arrowUp:'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 20V5M6 11l6-6 6 6"/></svg>',
+ arrowDn:'<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 4v15M6 13l6 6 6-6"/></svg>'
+};
+/* Icons from the Microsoft Fluent system iconography in the Figma file (paths extracted from the .fig) */
+const FI={"home":{"w":24,"h":24,"paths":"<path d=\"M10.55 2.53C11.39 1.83 12.61 1.83 13.45 2.53L20.2 8.22C20.71 8.65 21 9.28 21 9.94L21 19.25C21 20.22 20.22 21 19.25 21L15.75 21C14.78 21 14 20.22 14 19.25L14 14.25C14 14.11 13.89 14 13.75 14L10.25 14C10.11 14 10 14.11 10 14.25L10 19.25C10 20.22 9.22 21 8.25 21L4.75 21C3.78 21 3 20.22 3 19.25L3 9.94C3 9.28 3.29 8.65 3.8 8.22L10.55 2.53ZM12.48 3.68C12.2 3.44 11.8 3.44 11.52 3.68L4.77 9.37C4.6 9.51 4.5 9.72 4.5 9.94L4.5 19.25C4.5 19.39 4.61 19.5 4.75 19.5L8.25 19.5C8.39 19.5 8.5 19.39 8.5 19.25L8.5 14.25C8.5 13.28 9.28 12.5 10.25 12.5L13.75 12.5C14.72 12.5 15.5 13.28 15.5 14.25L15.5 19.25C15.5 19.39 15.61 19.5 15.75 19.5L19.25 19.5C19.39 19.5 19.5 19.39 19.5 19.25L19.5 9.94C19.5 9.72 19.4 9.51 19.23 9.37L12.48 3.68Z\"/>"},"back":{"w":24,"h":24,"paths":"<path d=\"M15.53 4.22C15.82 4.51 15.82 4.99 15.53 5.28L8.81 12L15.53 18.72C15.82 19.01 15.82 19.49 15.53 19.78C15.24 20.07 14.76 20.07 14.47 19.78L7.22 12.53C6.93 12.24 6.93 11.76 7.22 11.47L14.47 4.22C14.76 3.93 15.24 3.93 15.53 4.22Z\"/>"},"chevR":{"w":24,"h":24,"paths":"<path d=\"M8.47 4.22C8.18 4.51 8.18 4.99 8.47 5.28L15.19 12L8.47 18.72C8.18 19.01 8.18 19.49 8.47 19.78C8.76 20.07 9.24 20.07 9.53 19.78L16.78 12.53C17.07 12.24 17.07 11.76 16.78 11.47L9.53 4.22C9.24 3.93 8.76 3.93 8.47 4.22Z\"/>"},"chevD":{"w":16,"h":16,"paths":"<path d=\"M3.15 5.65C3.34 5.45 3.66 5.45 3.85 5.65L8 9.79L12.15 5.65C12.34 5.45 12.66 5.45 12.85 5.65C13.05 5.84 13.05 6.16 12.85 6.35L8.35 10.85C8.16 11.05 7.84 11.05 7.65 10.85L3.15 6.35C2.95 6.16 2.95 5.84 3.15 5.65Z\"/>"},"chevU":{"w":16,"h":16,"paths":"<path d=\"M3.15 10.35C3.34 10.55 3.66 10.55 3.85 10.35L8 6.21L12.15 10.35C12.34 10.55 12.66 10.55 12.85 10.35C13.05 10.16 13.05 9.84 12.85 9.65L8.35 5.15C8.16 4.95 7.84 4.95 7.65 5.15L3.15 9.65C2.95 9.84 2.95 10.16 3.15 10.35Z\"/>"},"next":{"w":12,"h":12,"paths":"<path d=\"M4.65 2.15C4.45 2.34 4.45 2.66 4.65 2.85L7.79 6L4.65 9.15C4.45 9.34 4.45 9.66 4.65 9.85C4.84 10.05 5.16 10.05 5.35 9.85L8.85 6.35C9.05 6.16 9.05 5.84 8.85 5.65L5.35 2.15C5.16 1.95 4.84 1.95 4.65 2.15Z\"/>"},"prev":{"w":12,"h":12,"paths":"<path d=\"M7.35 2.15C7.55 2.34 7.55 2.66 7.35 2.85L4.21 6L7.35 9.15C7.55 9.34 7.55 9.66 7.35 9.85C7.16 10.05 6.84 10.05 6.65 9.85L3.15 6.35C2.95 6.16 2.95 5.84 3.15 5.65L6.65 2.15C6.84 1.95 7.16 1.95 7.35 2.15Z\"/>"},"tabAdd":{"w":24,"h":24,"paths":"<path d=\"M3 5.75C3 4.23 4.23 3 5.75 3L18.25 3C19.77 3 21 4.23 21 5.75L21 12.02C20.39 11.63 19.72 11.34 19 11.17L19 5.75C19 5.34 18.66 5 18.25 5L5.75 5C5.34 5 5 5.34 5 5.75L5 18.25C5 18.66 5.34 19 5.75 19L11.17 19C11.34 19.72 11.63 20.39 12.02 21L5.75 21C4.23 21 3 19.77 3 18.25L3 5.75ZM23 17.5C23 14.46 20.54 12 17.5 12C14.46 12 12 14.46 12 17.5C12 20.54 14.46 23 17.5 23C20.54 23 23 20.54 23 17.5ZM18 18L18 20.5C18 20.78 17.78 21 17.5 21C17.22 21 17 20.78 17 20.5L17 18L14.5 18C14.22 18 14 17.78 14 17.5C14 17.22 14.22 17 14.5 17L17 17L17 14.5C17 14.22 17.22 14 17.5 14C17.78 14 18 14.22 18 14.5L18 17L20.5 17C20.77 17 21 17.22 21 17.5C21 17.78 20.77 18 20.5 18L18 18Z\"/>"},"docAdd":{"w":24,"h":24,"paths":"<path d=\"M18.5 20C18.5 20.27 18.28 20.5 18 20.5L12.27 20.5C11.98 21.05 11.62 21.56 11.19 22L18 22C19.1 22 20 21.1 20 20L20 9.83C20 9.3 19.79 8.79 19.41 8.41L13.59 2.59C13.23 2.23 12.67 2 12.17 2L6 2C4.9 2 4 2.9 4 4L4 11.5C4.47 11.3 4.98 11.16 5.5 11.08L5.5 4C5.5 3.73 5.72 3.5 6 3.5L12 3.5L12 8C12 9.1 12.9 10 14 10L18.5 10L18.5 20ZM13.5 4.62L17.38 8.5L14 8.5C13.72 8.5 13.5 8.28 13.5 8L13.5 4.62ZM12 17.5C12 14.46 9.54 12 6.5 12C3.46 12 1 14.46 1 17.5C1 20.54 3.46 23 6.5 23C9.54 23 12 20.54 12 17.5ZM7 18L7 20.5C7 20.78 6.78 21 6.5 21C6.22 21 6 20.78 6 20.5L6 18L3.5 18C3.22 18 3 17.78 3 17.5C3 17.22 3.22 17 3.5 17L6 17L6 14.5C6 14.22 6.22 14 6.5 14C6.78 14 7 14.22 7 14.5L7 17L9.5 17C9.77 17 10 17.22 10 17.5C10 17.78 9.77 18 9.5 18L7 18Z\"/>"},"addCircle":{"w":24,"h":24,"paths":"<path d=\"M12 2C17.52 2 22 6.48 22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2ZM12 3.5C7.31 3.5 3.5 7.31 3.5 12C3.5 16.69 7.31 20.5 12 20.5C16.69 20.5 20.5 16.69 20.5 12C20.5 7.31 16.69 3.5 12 3.5ZM12 7C12.41 7 12.75 7.34 12.75 7.75L12.75 11.25L16.25 11.25C16.66 11.25 17 11.59 17 12C17 12.41 16.66 12.75 16.25 12.75L12.75 12.75L12.75 16.25C12.75 16.66 12.41 17 12 17C11.59 17 11.25 16.66 11.25 16.25L11.25 12.75L7.75 12.75C7.34 12.75 7 12.41 7 12C7 11.59 7.34 11.25 7.75 11.25L11.25 11.25L11.25 7.75C11.25 7.34 11.59 7 12 7Z\"/>"},"warn":{"w":24,"h":24,"paths":"<path d=\"M13 17C13 16.45 12.55 16 12 16C11.45 16 11 16.45 11 17C11 17.55 11.45 18 12 18C12.55 18 13 17.55 13 17ZM12.74 9.15C12.69 8.78 12.38 8.5 12 8.5C11.58 8.5 11.25 8.84 11.25 9.25L11.25 13.75L11.26 13.85C11.31 14.22 11.62 14.5 12 14.5C12.42 14.5 12.75 14.16 12.75 13.75L12.75 9.25L12.74 9.15ZM13.97 3.66C13.11 2.11 10.89 2.11 10.03 3.66L2.29 17.66C1.46 19.16 2.54 21 4.26 21L19.75 21C21.46 21 22.54 19.16 21.72 17.66L13.97 3.66ZM11.34 4.39C11.63 3.87 12.37 3.87 12.66 4.38L20.4 18.39C20.68 18.89 20.32 19.5 19.75 19.5L4.26 19.5C3.68 19.5 3.32 18.89 3.6 18.39L11.34 4.39Z\"/>"},"key":{"w":24,"h":24,"paths":"<path d=\"M18.25 7C18.25 7.69 17.69 8.25 17 8.25C16.31 8.25 15.75 7.69 15.75 7C15.75 6.31 16.31 5.75 17 5.75C17.69 5.75 18.25 6.31 18.25 7ZM15.5 2.05C11.89 2.05 8.95 4.99 8.95 8.6C8.95 8.99 9 9.36 9.06 9.7C9.08 9.81 9.04 9.89 8.99 9.95L2.75 16.18C2.24 16.7 1.95 17.4 1.95 18.13L1.95 20.3C1.95 21.27 2.73 22.05 3.7 22.05L6.2 22.05C7.17 22.05 7.95 21.27 7.95 20.3L7.95 19.05L9.7 19.05C10.39 19.05 10.95 18.49 10.95 17.8L10.95 16.05L12.7 16.05C13.37 16.05 13.92 15.52 13.95 14.85C14.45 14.97 14.97 15.05 15.5 15.05C19.11 15.05 22.05 12.11 22.05 8.5C22.05 4.87 19.1 2.05 15.5 2.05ZM10.45 8.6C10.45 5.81 12.71 3.55 15.5 3.55C18.3 3.55 20.55 5.73 20.55 8.5C20.55 11.29 18.29 13.55 15.5 13.55C14.82 13.55 14.12 13.38 13.49 13.11C13.26 13.01 13 13.04 12.79 13.17C12.58 13.31 12.45 13.55 12.45 13.8L12.45 14.55L10.7 14.55C10.01 14.55 9.45 15.11 9.45 15.8L9.45 17.55L7.7 17.55C7.01 17.55 6.45 18.11 6.45 18.8L6.45 20.3C6.45 20.44 6.34 20.55 6.2 20.55L3.7 20.55C3.56 20.55 3.45 20.44 3.45 20.3L3.45 18.13C3.45 17.8 3.58 17.48 3.82 17.24L10.05 11.01C10.47 10.59 10.63 10 10.54 9.44C10.48 9.14 10.45 8.86 10.45 8.6Z\"/>"},"dash":{"w":24,"h":24,"paths":"<path d=\"M8.5 5.23C8.5 3.99 9.51 2.98 10.75 2.98L13.25 2.98C14.49 2.98 15.5 3.99 15.5 5.23L15.5 7L18.75 7C19.99 7 21 8.01 21 9.25L21 20.25C21 20.66 20.66 21 20.25 21L3.75 21C3.34 21 3 20.66 3 20.25L3 12.25C3 11.01 4.01 10 5.25 10L8.5 10L8.5 5.23ZM10 19.5L14 19.5L14 5.23C14 4.82 13.66 4.48 13.25 4.48L10.75 4.48C10.34 4.48 10 4.82 10 5.23L10 19.5ZM8.5 11.5L5.25 11.5C4.84 11.5 4.5 11.84 4.5 12.25L4.5 19.5L8.5 19.5L8.5 11.5ZM15.5 19.5L19.5 19.5L19.5 9.25C19.5 8.84 19.16 8.5 18.75 8.5L15.5 8.5L15.5 19.5Z\"/>"},"reset":{"w":24,"h":24,"paths":"<path d=\"M7.21 2.54C7.6 2.93 7.6 3.57 7.21 3.96L5.41 5.75L13.25 5.75C17.67 5.75 21.25 9.33 21.25 13.75C21.25 18.17 17.67 21.75 13.25 21.75C8.83 21.75 5.25 18.17 5.25 13.75C5.25 13.2 5.7 12.75 6.25 12.75C6.8 12.75 7.25 13.2 7.25 13.75C7.25 17.06 9.94 19.75 13.25 19.75C16.56 19.75 19.25 17.06 19.25 13.75C19.25 10.44 16.56 7.75 13.25 7.75L5.41 7.75L7.21 9.54C7.6 9.93 7.6 10.57 7.21 10.96C6.82 11.35 6.18 11.35 5.79 10.96L2.29 7.46C1.9 7.07 1.9 6.43 2.29 6.04L5.79 2.54C6.18 2.15 6.82 2.15 7.21 2.54Z\"/>"},"info24":{"w":24,"h":24,"paths":"<path d=\"M12 2C17.53 2 22 6.48 22 12C22 17.52 17.53 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2ZM12 3.5C7.31 3.5 3.5 7.31 3.5 12C3.5 16.7 7.31 20.5 12 20.5C16.7 20.5 20.5 16.7 20.5 12C20.5 7.31 16.7 3.5 12 3.5ZM12 10.5C12.41 10.5 12.75 10.84 12.75 11.25L12.75 16.25C12.75 16.66 12.41 17 12 17C11.59 17 11.25 16.66 11.25 16.25L11.25 11.25C11.25 10.84 11.59 10.5 12 10.5ZM12 9C12.55 9 13 8.55 13 8C13 7.45 12.55 7 12 7C11.45 7 11 7.45 11 8C11 8.55 11.45 9 12 9Z\"/>"},"info20":{"w":20,"h":20,"paths":"<path d=\"M10.49 8.91C10.45 8.68 10.25 8.5 10 8.5C9.72 8.5 9.5 8.72 9.5 9L9.5 13.5L9.51 13.59C9.55 13.83 9.75 14 10 14C10.28 14 10.5 13.78 10.5 13.5L10.5 9L10.49 8.91ZM10.8 6.75C10.8 6.34 10.46 6 10.05 6C9.63 6 9.3 6.34 9.3 6.75C9.3 7.16 9.63 7.5 10.05 7.5C10.46 7.5 10.8 7.16 10.8 6.75ZM18 10C18 5.58 14.42 2 10 2C5.58 2 2 5.58 2 10C2 14.42 5.58 18 10 18C14.42 18 18 14.42 18 10ZM3 10C3 6.13 6.13 3 10 3C13.87 3 17 6.13 17 10C17 13.87 13.87 17 10 17C6.13 17 3 13.87 3 10Z\"/>"},"info16":{"w":16,"h":16,"paths":"<path d=\"M8.5 7.5C8.5 7.22 8.28 7 8 7C7.72 7 7.5 7.22 7.5 7.5L7.5 10.5C7.5 10.78 7.72 11 8 11C8.28 11 8.5 10.78 8.5 10.5L8.5 7.5ZM8.75 5.5C8.75 5.91 8.41 6.25 8 6.25C7.59 6.25 7.25 5.91 7.25 5.5C7.25 5.09 7.59 4.75 8 4.75C8.41 4.75 8.75 5.09 8.75 5.5ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1ZM2 8C2 4.69 4.69 2 8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8Z\"/>"},"search":{"w":16,"h":16,"paths":"<path d=\"M10.82 11.88C9.9 12.58 8.75 13 7.5 13C4.46 13 2 10.54 2 7.5C2 4.46 4.46 2 7.5 2C10.54 2 13 4.46 13 7.5C13 8.75 12.58 9.9 11.88 10.82L14.78 13.72C15.07 14.01 15.07 14.49 14.78 14.78C14.49 15.07 14.01 15.07 13.72 14.78L10.82 11.88ZM11.5 7.5C11.5 5.29 9.71 3.5 7.5 3.5C5.29 3.5 3.5 5.29 3.5 7.5C3.5 9.71 5.29 11.5 7.5 11.5C9.71 11.5 11.5 9.71 11.5 7.5Z\"/>"},"x":{"w":19,"h":19,"paths":"<path d=\"M14.81 5.31C15.12 5 15.12 4.5 14.81 4.19C14.5 3.88 14 3.88 13.69 4.19L14.25 4.75L14.81 5.31ZM4.19 13.69C3.88 14 3.88 14.5 4.19 14.81C4.5 15.12 5 15.12 5.31 14.81L4.75 14.25L4.19 13.69ZM5.31 4.19C5 3.88 4.5 3.88 4.19 4.19C3.88 4.5 3.88 5 4.19 5.31L4.75 4.75L5.31 4.19ZM13.69 14.81C14 15.12 14.5 15.12 14.81 14.81C15.12 14.5 15.12 14 14.81 13.69L14.25 14.25L13.69 14.81ZM14.25 4.75L13.69 4.19L4.19 13.69L4.75 14.25L5.31 14.81L14.81 5.31L14.25 4.75ZM4.75 4.75L4.19 5.31L13.69 14.81L14.25 14.25L14.81 13.69L5.31 4.19L4.75 4.75Z\"/>"},"check24f":{"w":24,"h":24,"paths":"<path d=\"M8.5 16.59L4.71 12.79C4.32 12.4 3.68 12.4 3.29 12.79C2.9 13.18 2.9 13.82 3.29 14.21L7.79 18.71C8.18 19.1 8.82 19.1 9.21 18.71L20.21 7.71C20.6 7.32 20.6 6.68 20.21 6.29C19.82 5.9 19.18 5.9 18.79 6.29L8.5 16.59Z\"/>"},"check12":{"w":12,"h":12,"paths":"<path d=\"M9.85 3.15C10.05 3.34 10.05 3.66 9.85 3.85L5.35 8.35C5.16 8.55 4.84 8.55 4.65 8.35L2.65 6.35C2.45 6.16 2.45 5.84 2.65 5.65C2.84 5.45 3.16 5.45 3.35 5.65L5 7.29L9.15 3.15C9.34 2.95 9.66 2.95 9.85 3.15Z\"/>"},"check48":{"w":48,"h":48,"paths":"<path d=\"M40.14 12.87C40.62 13.36 40.62 14.15 40.13 14.64L17.88 36.64C17.39 37.12 16.62 37.12 16.13 36.65L6.88 27.65C6.38 27.16 6.37 26.37 6.85 25.88C7.34 25.38 8.13 25.37 8.62 25.85L16.99 34L38.37 12.86C38.86 12.38 39.65 12.38 40.14 12.87Z\"/>"},"checkCircle":{"w":16,"h":16,"paths":"<path d=\"M2 8C2 4.69 4.69 2 8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8ZM8 1C4.13 1 1 4.13 1 8C1 11.87 4.13 15 8 15C11.87 15 15 11.87 15 8C15 4.13 11.87 1 8 1ZM10.85 6.85C11.05 6.66 11.05 6.34 10.85 6.15C10.66 5.95 10.34 5.95 10.15 6.15L7.25 9.04L5.85 7.65C5.66 7.45 5.34 7.45 5.15 7.65C4.95 7.84 4.95 8.16 5.15 8.35L6.9 10.1C7.09 10.3 7.41 10.3 7.6 10.1L10.85 6.85Z\"/>"},"errorCircle":{"w":16,"h":16,"paths":"<path d=\"M8 2C11.31 2 14 4.69 14 8C14 11.31 11.31 14 8 14C4.69 14 2 11.31 2 8C2 4.69 4.69 2 8 2ZM8 3C5.24 3 3 5.24 3 8C3 10.76 5.24 13 8 13C10.76 13 13 10.76 13 8C13 5.24 10.76 3 8 3ZM8 10C8.41 10 8.75 10.34 8.75 10.75C8.75 11.16 8.41 11.5 8 11.5C7.59 11.5 7.25 11.16 7.25 10.75C7.25 10.34 7.59 10 8 10ZM8 4.5C8.25 4.5 8.45 4.68 8.49 4.91L8.5 5L8.5 8.5C8.5 8.78 8.28 9 8 9C7.75 9 7.55 8.82 7.51 8.59L7.5 8.5L7.5 5C7.5 4.72 7.72 4.5 8 4.5Z\"/>"},"edit12":{"w":12,"h":12,"paths":"<path d=\"M10.44 1.56C9.7 0.81 8.48 0.81 7.74 1.56L7.19 2.11C7.17 2.12 7.16 2.13 7.15 2.15C7.13 2.16 7.12 2.17 7.11 2.19L1.65 7.65C1.58 7.72 1.53 7.8 1.51 7.9L1.01 10.4C0.98 10.57 1.03 10.73 1.15 10.85C1.26 10.97 1.43 11.02 1.6 10.99L4.1 10.49C4.2 10.47 4.29 10.42 4.36 10.35L10.44 4.27C11.19 3.52 11.19 2.31 10.44 1.56ZM7.5 3.21L8.79 4.5L3.76 9.54L2.14 9.86L2.46 8.25L7.5 3.21ZM9.5 3.79L8.21 2.5L8.44 2.27C8.8 1.91 9.38 1.91 9.74 2.27C10.09 2.62 10.09 3.2 9.74 3.56L9.5 3.79Z\"/>"},"edit16":{"w":16,"h":16,"paths":"<path d=\"M14.24 1.76C13.21 0.74 11.55 0.74 10.53 1.76L2.66 9.64C2.28 10.01 2.02 10.48 1.88 10.99L1.02 14.38C0.97 14.55 1.02 14.73 1.15 14.85C1.27 14.98 1.45 15.03 1.62 14.98L5.01 14.12C5.52 13.98 5.99 13.72 6.36 13.34L14.24 5.47C15.26 4.45 15.26 2.79 14.24 1.76ZM11.24 2.47C11.87 1.84 12.9 1.84 13.53 2.47C14.16 3.1 14.16 4.13 13.53 4.76L12.75 5.54L10.46 3.25L11.24 2.47ZM9.75 3.96L12.04 6.25L5.66 12.64C5.41 12.88 5.1 13.06 4.76 13.15L2.19 13.81L2.85 11.24C2.94 10.9 3.12 10.59 3.36 10.34L9.75 3.96Z\"/>"},"bell16":{"w":16,"h":16,"paths":"<path d=\"M8 2.5C8.55 2.5 9 2.95 9 3.5L9 3.58C8.67 3.53 8.34 3.5 8 3.5C7.66 3.5 7.33 3.53 7 3.58L7 3.5C7 2.95 7.45 2.5 8 2.5ZM6 3.5L6 3.84C3.67 4.67 2 6.89 2 9.5C2 9.78 2.22 10 2.5 10L13.5 10C13.78 10 14 9.78 14 9.5C14 6.89 12.33 4.67 10 3.84L10 3.5C10 2.4 9.1 1.5 8 1.5C6.9 1.5 6 2.4 6 3.5ZM8 4.5C10.59 4.5 12.72 6.47 12.98 9L3.02 9C3.28 6.47 5.41 4.5 8 4.5ZM8 5.5C7.72 5.5 7.5 5.72 7.5 6C7.5 6.28 7.72 6.5 8 6.5C9.02 6.5 9.92 7.01 10.46 7.79C10.62 8.01 10.93 8.07 11.16 7.91C11.39 7.75 11.44 7.44 11.28 7.21C10.56 6.18 9.36 5.5 8 5.5ZM2.5 11C1.67 11 1 11.67 1 12.5C1 13.33 1.67 14 2.5 14L13.5 14C14.33 14 15 13.33 15 12.5C15 11.67 14.33 11 13.5 11L2.5 11ZM2 12.5C2 12.22 2.22 12 2.5 12L13.5 12C13.78 12 14 12.22 14 12.5C14 12.78 13.78 13 13.5 13L2.5 13C2.22 13 2 12.78 2 12.5Z\"/>"},"subtract":{"w":16,"h":16,"paths":"<path d=\"M3 8C3 7.59 3.34 7.25 3.75 7.25L12.25 7.25C12.66 7.25 13 7.59 13 8C13 8.41 12.66 8.75 12.25 8.75L3.75 8.75C3.34 8.75 3 8.41 3 8Z\"/>"},"add16f":{"w":16,"h":16,"paths":"<path d=\"M8 1.75C8.41 1.75 8.75 2.09 8.75 2.5L8.75 7.25L13.5 7.25C13.91 7.25 14.25 7.59 14.25 8C14.25 8.41 13.91 8.75 13.5 8.75L8.75 8.75L8.75 13.5C8.75 13.91 8.41 14.25 8 14.25C7.59 14.25 7.25 13.91 7.25 13.5L7.25 8.75L2.5 8.75C2.09 8.75 1.75 8.41 1.75 8C1.75 7.59 2.09 7.25 2.5 7.25L7.25 7.25L7.25 2.5C7.25 2.09 7.59 1.75 8 1.75Z\"/>"},"filter12":{"w":12,"h":12,"paths":"<path d=\"M1 2.5C1 2.22 1.22 2 1.5 2L10.5 2C10.78 2 11 2.22 11 2.5C11 2.78 10.78 3 10.5 3L1.5 3C1.22 3 1 2.78 1 2.5ZM3 5.5C3 5.22 3.22 5 3.5 5L8.5 5C8.78 5 9 5.22 9 5.5C9 5.78 8.78 6 8.5 6L3.5 6C3.22 6 3 5.78 3 5.5ZM5 8C4.72 8 4.5 8.22 4.5 8.5C4.5 8.78 4.72 9 5 9L7 9C7.28 9 7.5 8.78 7.5 8.5C7.5 8.22 7.28 8 7 8L5 8Z\"/>"},"arrowUp12":{"w":12,"h":12,"paths":"<path d=\"M6 10.5C6.28 10.5 6.5 10.28 6.5 10L6.5 3.21L9.15 5.85C9.34 6.05 9.66 6.05 9.85 5.85C10.05 5.66 10.05 5.34 9.85 5.15L6.35 1.65C6.16 1.45 5.84 1.45 5.65 1.65L2.15 5.15C1.95 5.34 1.95 5.66 2.15 5.85C2.34 6.05 2.66 6.05 2.85 5.85L5.5 3.21L5.5 10C5.5 10.28 5.72 10.5 6 10.5Z\"/>"},"bell24":{"w":24,"h":24,"paths":"<path d=\"M11.75 7.5C11.34 7.5 11 7.84 11 8.25C11 8.66 11.34 9 11.75 9C13.07 9 14.46 9.76 15.16 10.76C15.4 11.1 15.86 11.18 16.2 10.94C16.54 10.7 16.63 10.24 16.39 9.9C15.41 8.5 13.57 7.5 11.75 7.5ZM9.5 4.5C9.5 3.12 10.62 2 12 2C13.38 2 14.5 3.12 14.5 4.5L14.5 5.38C17.84 6.43 20.25 9.56 20.25 13.25C20.25 13.66 19.91 14 19.5 14L4.5 14C4.09 14 3.75 13.66 3.75 13.25C3.75 9.57 6.17 6.46 9.5 5.39L9.5 4.5ZM13 4.5C13 3.95 12.55 3.5 12 3.5C11.45 3.5 11 3.95 11 4.5L11 5.06C11.33 5.02 11.68 5 12.02 5C12.35 5 12.68 5.02 13 5.06L13 4.5ZM5.29 12.5L18.71 12.5C18.34 9.12 15.49 6.5 12.02 6.5C8.55 6.5 5.67 9.13 5.29 12.5ZM4 15C2.9 15 2 15.9 2 17C2 18.1 2.9 19 4 19L20 19C21.1 19 22 18.1 22 17C22 15.9 21.1 15 20 15L4 15ZM3.5 17C3.5 16.72 3.72 16.5 4 16.5L20 16.5C20.28 16.5 20.5 16.72 20.5 17C20.5 17.28 20.28 17.5 20 17.5L4 17.5C3.72 17.5 3.5 17.28 3.5 17Z\"/>"},"notif":{"w":24,"h":24,"paths":"<path d=\"M12 2C17.52 2 22 6.48 22 12C22 17.52 17.52 22 12 22C6.48 22 2 17.52 2 12C2 6.48 6.48 2 12 2ZM12 3.5C7.31 3.5 3.5 7.31 3.5 12C3.5 16.69 7.31 20.5 12 20.5C16.69 20.5 20.5 16.69 20.5 12C20.5 7.31 16.69 3.5 12 3.5ZM10.75 13.44L15.22 8.97C15.51 8.68 15.99 8.68 16.28 8.97C16.55 9.24 16.57 9.65 16.35 9.95L16.28 10.03L11.28 15.03C11.01 15.3 10.6 15.32 10.3 15.1L10.22 15.03L7.72 12.53C7.43 12.24 7.43 11.76 7.72 11.47C7.99 11.2 8.4 11.18 8.7 11.4L8.78 11.47L10.75 13.44L15.22 8.97L10.75 13.44Z\"/>"}};
+const fi=(n,s,c,st)=>`<svg width="${s}" height="${s}" viewBox="0 0 ${FI[n].w} ${FI[n].h}" fill="${c||'currentColor'}" aria-hidden="true" focusable="false"${st?` style="${st}"`:''}>${FI[n].paths}</svg>`;
+Object.assign(I,{
+ home:fi('home',22,'#fff'), back:fi('back',24,'#000'), chevR:fi('chevR',24,'#000'), chevD:fi('chevD',14), chevU:fi('chevU',14),
+ next:fi('next',12), prev:fi('prev',12), newdoc:fi('tabAdd',24,'#003e92'), docAdd:fi('docAdd',24,'#003e92'), plus:fi('addCircle',24,'#003e92'),
+ warn:fi('warn',24,'#003e92'), key:fi('key',24,'#003e92'), chart:fi('dash',24,'#003e92'), reload:fi('reset',24,'#003e92'),
+ info:fi('info24',22,'#000'), infoB:fi('info20',20,'#003e92'), infoS:fi('info16',14,'#3d3d3d'), search:fi('search',15,'#3d3d3d'), x:fi('x',16,'#000'),
+ check:fi('check24f',18,'#fff'), checkS:fi('check12',11,'#fff'), checkC:fi('checkCircle',13), bigcheck:fi('check48',40,'#fff'), greencheck:fi('checkCircle',22,'#2e8b57'),
+ pencil:fi('edit12',12), bell:fi('bell16',16), minus:fi('subtract',12,'#3d3d3d'), plusS:fi('add16f',12,'#3d3d3d'), filter:fi('filter12',10),
+ arrowUp:fi('arrowUp12',9), arrowDn:fi('arrowUp12',9,null,'transform:rotate(180deg)')
+});
+const esc=s=>String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+/* ---------- option lists (from the Figma file) ---------- */
+const OPT={
+ tabular:['NA','UDP Commercial','UDP Commercial Retention','UDP Commercial CS'],
+ marts:['UDP Commercial','UDP Commercial_nrt','UDP PNF','UDP VDM'],
+ storage:['Tool','API','DataLake','Datamart (SQL Table/View)','Cube/Tabular','PowerBI Report','Excel (analysis-reporting-pivot tables)','Other - Explain in Business Justification'],
+ purposeGen:['Supporting Customer Who Raised Incident','Improving the Broad Support Engagement Process','Testing, Training, or Research purposes','Compensation Activities','Data Sharing Outside of WCB','Billing and Account Management','Financial Reporting','Other - Explain in Business Justification'],
+ purposeQA:['Sustain, Improve, Analyze to Ensure Efficacy, Effectiveness, etc. of the Site and Operations','Other - Explain in Business Justification'],
+ accessCat:['2 - Aggregated Data','2.5 - Aggregated and Row Level Data'],
+ tenant:['PME','MS Tenant','AME','Other, Explain in Business Justification'],
+ auth:['Managed Identity (Access within same tenant within MS Tenant)','SPN+Cert (Only if cross tenant, justification must have details like non MS-tenant)','Fabric Workspace Identity'],
+ storeLoc:['Azure Data Lake Storage Gen2','Azure SQL Database','Azure Synapse Analytics','Microsoft Fabric Lakehouse','Other'],
+ freq:['Hourly','Daily','Weekly','Monthly','Less than monthly']
+};
+const CRIT_IND={covers:['What you plan on doing with the data - Your Objective','Why you are working with the data','Any notable changes'],
+ example:'The objective is to integrate partner-level support metrics into the Partner Perspective Tool, providing a centralized, self-service view of support activity and performance for our top partners. For application-level integration, we plan to obtain Managed Identity access to the DataMart to enable secure data connectivity. The current individual user account access will be used exclusively for ad-hoc data exploration, analysis, and validation of the required DataMart views and support metrics.'};
+
+/* ---------- field schemas ---------- */
+const F={
+ text:(id,label,o={})=>Object.assign({t:'text',id,label,req:true},o),
+ tgl:(id,label,o={})=>Object.assign({t:'toggle',id,label,req:true},o),
+ chips:(id,label,options,o={})=>Object.assign({t:'chips',id,label,options,req:true},o),
+ dd:(id,label,options,o={})=>Object.assign({t:'dd',id,label,options,req:true,multi:true},o),
+ ta:(id,label,crit,o={})=>Object.assign({t:'ta',id,label,crit,req:true,min:50},o),
+ head:(label,desc)=>({t:'head',label,desc})
+};
+const userHead=F.head('User Detail','Some details have been auto-filled using information on your profile. Please review whether the information provided is accurate. Fields marked <span class="req">*</span> are required.');
+const accHead=F.head('Access Request Detail','Some details have been auto-filled using information on your profile. Please review whether the information provided is accurate.');
+
+const IND_NEW_DETAILS=[userHead,
+ F.text('user','User',{big:true}),
+ F.tgl('malaOrg',"Is Mala's Org?",{auto:'malaOrg'}),
+ F.text('title','Standard Title/ Role',{big:true,auto:'title'}),
+ F.text('leader','Which CE&S Leader Do You Report to?',{big:true,auto:'leader'}),
+ F.text('sbu','Your SBU',{big:true,auto:'sbu'}),
+ F.text('sbuLeads','Your SBU Leads',{big:true,auto:'sbuLeads'}),
+ accHead,
+ F.tgl('telemetry','Website Telemetry Data Request?'),
+ F.tgl('qaExc','Exception Request for QA Access?'),
+ F.chips('accessCat','Access Category',OPT.accessCat,{def:'2 - Aggregated Data'}),
+ F.dd('tabular','Tabular/Cube - Aggregated Data',OPT.tabular,{showIf:a=>a.accessCat==='2 - Aggregated Data'}),
+ F.dd('marts','Marts - Aggregated and Row Level Data',OPT.marts,{showIf:a=>a.accessCat==='2.5 - Aggregated and Row Level Data'}),
+ F.dd('storage','Data Storage',OPT.storage),
+ F.dd('purposeGen','Purpose of Work - General Access',OPT.purposeGen),
+ F.dd('purposeQA','Purpose of Work - QA Access',OPT.purposeQA,{req:false,showIf:a=>a.qaExc==='Yes'})
+];
+const IND_EX_DETAILS=[userHead,
+ F.text('user','User',{big:true}),
+ F.text('fteMgr','FTE Manager Alias',{big:true,auto:'fteMgr'}),
+ accHead,
+ F.dd('accessCat','Access Category',OPT.accessCat,{multi:false}),
+ F.dd('tabular','Tabular/Cube - Aggregated Data',OPT.tabular,{showIf:a=>a.accessCat==='2 - Aggregated Data'}),
+ F.dd('marts','Marts - Aggregated and Row Level Data',OPT.marts,{showIf:a=>a.accessCat==='2.5 - Aggregated and Row Level Data'})
+];
+const IND_JUST=[F.head('Business Justification','Approvers read this to decide. Be specific about the pipeline or app, the data it reads, and who sees the results.'),
+ F.ta('q1','What business problem are you aiming to solve or identify?',CRIT_IND),
+ F.ta('q2','What KPIs or Reports are to be developed?',CRIT_IND),
+ F.ta('q3','What is the access method to UDP Mart after provisioning?',CRIT_IND),
+ {t:'refresh',id:'refresh',label:'If for Power BI data refresh:',req:false},
+ F.ta('q4','<b>If for data analysis</b>, what are the data insights/outcomes you plan to derive?',CRIT_IND,{req:false}),
+ F.ta('q5','Who are the LT team / downstream you will work with?',CRIT_IND),
+ F.ta('q6','What type of analysis will you be performing?',CRIT_IND),
+ F.tgl('prebuilt','Have you tried accessing existing prebuilt reports (https://cesbihub.azurewebsites.net/User/MyPages)?'),
+ F.ta('q7','How do you plan to connect to the data marts?',CRIT_IND),
+ F.ta('q8','What specific data operations do you intend to perform?',CRIT_IND),
+ F.ta('q9','How and where will you be using the data?',CRIT_IND)
+];
+const SYS_DETAILS=[userHead,
+ F.text('user','User',{big:true}),
+ F.tgl('malaOrg',"Is Mala's Org?",{auto:'malaOrg'}),
+ F.text('fteMgr','FTE Manager Alias',{auto:'fteMgr'}),
+ F.text('owner','Downstream System FTE Owner'),
+ F.text('serviceTree','Service Tree ID'),
+ F.text('teamDL','Team alias/DL',{auto:'teamDL'}),
+ F.tgl('existingSpn','Do you have an Existing SPN Access?'),
+ F.tgl('replaceSpn','Is this a request to replace your existing SPN with New Managed Identity Authentification?',{showIf:a=>a.existingSpn==='Yes'}),
+ F.text('oldSpnId','Old SPN ID',{showIf:a=>a.existingSpn==='Yes'}),
+ F.text('oldSpnName','Old SPN Name',{showIf:a=>a.existingSpn==='Yes'}),
+ F.text('tenantId','Tenant ID'),
+ F.dd('tenantType','Tenant Type',OPT.tenant,{multi:false}),
+ F.dd('authType','Type of Authentication',OPT.auth,{multi:false})
+];
+const SYS_JUST=[F.head('Business Justification','Approvers read this to decide. Be specific about the pipeline or app, the data it reads, and who sees the results.'),
+ F.ta('q1','What business problem are you aiming to solve or identify?',{covers:['The decision or process this data supports','Why existing reports or access are not enough','Who is affected and how often'],example:'Account managers in the Commercial segment cannot see churn risk until a customer has already reduced usage. Our team is building a weekly churn model that flags at-risk accounts early. The model runs in an Azure Data Factory pipeline that needs to read support ticket history and product usage tables from UDP every night, which no existing report or shared dataset provides at the detail we need.'}),
+ F.ta('q2','How will this data be used in your insights?',{covers:['Which tables or fields the identity will read','What transformations happen and where results land','Whether personal data is kept, masked or aggregated'],example:'The managed identity reads ticket counts, severity, resolution time and product usage by tenant. The pipeline aggregates these to account level, removes user identifiers, and writes model features to our team lakehouse. Only the aggregated churn score and its top three drivers are published to the Commercial Support Dashboard, which account managers already use each week for their customer reviews.'}),
+ F.ta('q3','What is the expected outcome or impact?',{covers:['A measurable goal or metric','When you expect to see results','What happens if access is not granted'],example:'We expect to flag at-risk accounts about six weeks earlier than today and reduce avoidable churn in the pilot region by five percent in the first two quarters. Account managers get a ranked list every Monday. Without this access the model would rely on manual monthly extracts, which are too late for account managers to act on and take two analysts a full day each month.'}),
+ F.chips('freq','How frequently do you access or extract data from the UDP database?',OPT.freq),
+ F.tgl('emailSub','Have you subscribed to email notifications for the relevant platform?'),
+ F.dd('storeLoc','Which storage location UDP data is stored?',OPT.storeLoc,{multi:false}),
+ F.chips('downstream','Who are the downstream users that will have access to this data?',['Only my Team','Internal Microsoft Users','Automated Systems Only (No People)','External Partners'],{multi:true})
+];
+const REP_DETAILS=[userHead,
+ F.text('user','User',{big:true}),
+ F.text('persona','Persona',{auto:'persona'}),
+ F.text('fteMgr','FTE Manager Alias',{auto:'fteMgr'}),
+ F.text('team','Team / Org',{auto:'team'}),
+ accHead,
+ F.chips('accessType','Access Type',['View (Reader)','Build / QA — requires TrIP-approved role'],{def:'View (Reader)'}),
+ {t:'duration',id:'duration',label:'How long do you need access?',req:true},
+ F.tgl('behalf','Is this on behalf of someone else?')
+];
+const REP_JUST=[F.head('Business Justification','Approvers read this to decide. Be specific about the pipeline or app, the data it reads, and who sees the results.'),
+ F.ta('q1','What will you use this report for?',{covers:['Your team and role','The decision or task the report supports',"How often you'll use it"],example:'“Data scientist on the DAAI team. I need the Commercial dashboard to track ticket trends weekly while building the churn model my manager assigned for Q4.”'}),
+ F.text('bizPart','Which part of the business does your work support?'),
+ F.ta('q3','Anything the approver should know?',{covers:['Deadlines or time-sensitive needs','Related access you already have or have requested','Anything unusual about this request'],example:'“I need access by Dec 20 to prepare the Q4 business review. I already have viewer access to the Partner Perspective Tool through the same security group.”'},{req:false,min:0})
+];
+const LOREM='Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.';
+
+/* approvals shown on Approval Check / Report Selection */
+const SYS_APPROVALS=[
+ {id:'a1',name:'RAI Approval',state:'none',about:'Responsible AI review of how the data and any model outputs are used.'},
+ {id:'a2',name:'Privacy Approval',state:'expired',meta:'Expired 11/02/26',about:'Privacy review of personal data the identity can read.'},
+ {id:'a3',name:'Security Approval',state:'valid',meta:'Expires 03/15/27',about:'Security review of the identity, its secrets and where data lands.'},
+ {id:'a4',name:'Threat Approval',state:'valid',meta:'Expires 01/30/27',about:'Threat model review for the pipeline or app.'}];
+const REPORTS=[
+ {id:'r1',name:'Commercial Support Dashboard',group:'DAAI Commercial RPT GA',tags:['Commercial'],get:'Weekly ticket volume, severity and resolution trends for Commercial customers',who:'Account managers, support leads',appr:'Manager, DAAI Commercial report owner',eta:'1–2 business days'},
+ {id:'r2',name:'CSAT & Sentiment Report',group:'DAAI CMI CSSR Rpt',tags:['Quality'],get:'Customer satisfaction scores and sentiment trends from support surveys',who:'Support leads, quality managers',appr:'Manager, CMI report owner',eta:'1–2 business days'},
+ {id:'r3',name:'General Support Report',group:'DAAI General Report',tags:['Operations'],get:'Case volume, backlog and resolution time across support',who:'All support staff',appr:'Manager',eta:'1 business day'},
+ {id:'r4',name:'Churn Risk Report',group:'DAAI Commercial Analytics',tags:['Commercial'],get:'Account-level churn scores and their top drivers',who:'Account managers, CSMs',appr:'Manager, data owner',eta:'2–3 business days'},
+ {id:'r5',name:'Partner Perspective Tool',group:'DAAI Partner Insights',tags:['Partner'],get:'Partner-level support metrics and performance',who:'Partner managers',appr:'Manager',eta:'1–2 business days'},
+ {id:'r6',name:'Support Engagement Scorecard',group:'DAAI CE&S Operations',tags:['Operations'],get:'Engagement KPIs and SLA attainment',who:'Operations leads',appr:'Manager, team',eta:'1–2 business days'},
+ {id:'r7',name:'Incident Trends Dashboard',group:'DAAI Reliability Rpt',tags:['Operations'],get:'Incident counts and time-to-mitigate trends',who:'Engineering and support leads',appr:'Manager',eta:'1 business day'},
+ {id:'r8',name:'Product Usage Explorer',group:'DAAI UDP Insights',tags:['Product'],get:'Product usage by tenant, feature and region',who:'Product managers, analysts',appr:'Manager, UDP data owner',eta:'2–3 business days'},
+ {id:'r9',name:'Capacity Planning Report',group:'DAAI Workforce Rpt',tags:['Operations'],get:'Forecast vs. actual case volume by queue',who:'Workforce planners',appr:'Manager, team',eta:'1–2 business days'},
+ {id:'r10',name:'Retention Cohorts',group:'DAAI Commercial Analytics',tags:['Commercial'],get:'Customer retention by cohort and segment',who:'Account managers',appr:'Manager',eta:'1–2 business days'},
+ {id:'r11',name:'Escalation Tracker',group:'DAAI CE&S Operations',tags:['Operations'],get:'Open escalations, owners and aging',who:'Escalation managers',appr:'Manager',eta:'1 business day'},
+ {id:'r12',name:'Knowledge Base Effectiveness',group:'DAAI Self-Help Rpt',tags:['Quality'],get:'Article views, deflection and feedback',who:'Content owners',appr:'Manager',eta:'1 business day'}
+];
+
+const FLOWS={
+ report:{name:'Report Access (DAAI Hub)',short:'Report Access',cat:'Reporting',auth:'Viewer (read-only)',steps:['Report Selection','Access Details','Business Justification','Review'],
+   info:[['Step 1 of 4 (Report Selection)','Choose the one report you need access to.'],['Step 2 of 4 (Detail)','Confirm your identity.'],['Step 3 of 4 (Business Justification)','Explain the business need and expected outcome.'],['Step 4 of 4 (Review)','Check everything, then submit. Your manager is notified right away.']],
+   forms:[null,REP_DETAILS,REP_JUST],sample:'Account managers in the Commercial segment need to see which customers are at risk of churning before usage drops. I need viewer access to the existing churn risk report so I can review at-risk accounts each week and plan outreach early.'},
+ individual:{name:'Individual Access (Datamart/ Tabular)',short:'Individual Access',cat:'Datamart',auth:'Individual account (SSO)',steps:['Access Details','Business Justification','Data Attestation','Review'],
+   info:[['Step 1 of 4 (Detail)','Confirm your identity.'],['Step 2 of 4 (Business Justification)','Explain the business need and expected outcome.'],['Step 3 of 4 (Data Attestation)','Read and accept the data-handling requirements.'],['Step 4 of 4 (Review)','Check everything, then submit. Your manager is notified right away.']],
+   sample:'I’m an account manager in the Commercial segment and need to review support ticket history and product usage data in UDP myself, so I can spot at-risk accounts before they reduce usage. The existing reports and shared datasets don’t include the account-level detail I need for this analysis.'},
+ system:{name:'System Access (MI/SPN)',short:'System (MI/SPN) Access',cat:'MI/SPN',auth:'Service principal (certificate)',steps:['Approval Check','Access Details','Business Justification','Review'],
+   info:[['Step 1 of 4 · Approval Check','Upload proof for each required approval and enter when it expires.'],['Step 2 of 4 (Detail)','Confirm your identity.'],['Step 3 of 4 (Business Justification)','Explain the business need and expected outcome.'],['Step 4 of 4 (Review)','Check everything, then submit. Your manager is notified right away.']],
+   forms:[null,SYS_DETAILS,SYS_JUST],sample:'Account managers in the Commercial segment cannot see churn risk until a customer has already reduced usage. Our team is building a weekly churn model that flags at-risk accounts early. The model runs in an Azure Data Factory pipeline that needs to read support ticket history and product usage tables from UDP every night, which no existing report or shared dataset provides at the detail we need.'}
+};
+[IND_NEW_DETAILS,IND_EX_DETAILS,SYS_DETAILS,SYS_JUST,REP_DETAILS,REP_JUST,IND_JUST].forEach(fs=>fs.forEach(f=>{if(f.t==='dd'&&f.options.length<=4)f.t='chips'}));
+/* Sample directory used to auto-fill profile fields (prototype data) */
+const PEOPLE=[
+ {alias:'priyap',name:'Priya Patel',title:'Senior Data Scientist',persona:'Data Scientist',team:'DAAI Analytics',sbu:'Commercial',fteMgr:'alexk',malaOrg:'Yes'},
+ {alias:'alexk',name:'Alex Kim',title:'Principal Data Science Manager',persona:'Manager',team:'DAAI Analytics',sbu:'Commercial',fteMgr:'morganl',malaOrg:'Yes'},
+ {alias:'jdoe',name:'Jordan Doe',title:'Data Engineer',persona:'Engineer',team:'UDP Platform',sbu:'Enterprise',fteMgr:'samr',malaOrg:'No'},
+ {alias:'samr',name:'Sam Rivera',title:'Engineering Manager',persona:'Manager',team:'UDP Platform',sbu:'Enterprise',fteMgr:'morganl',malaOrg:'No'},
+ {alias:'tchen',name:'Taylor Chen',title:'Business Analyst',persona:'Analyst',team:'Commercial Insights',sbu:'Commercial',fteMgr:'alexk',malaOrg:'Yes'},
+ {alias:'morganl',name:'Morgan Lee',title:'Director, Data & AI',persona:'Leader',team:'CE&S Data & AI',sbu:'Commercial',fteMgr:'chrisw',malaOrg:'Yes'},
+ {alias:'rpatel',name:'Rohan Patel',title:'Software Engineer',persona:'Engineer',team:'Partner Insights',sbu:'SMB',fteMgr:'samr',malaOrg:'No'},
+ {alias:'dnguyen',name:'Dana Nguyen',title:'Program Manager',persona:'Program Manager',team:'CE&S Operations',sbu:'Enterprise',fteMgr:'morganl',malaOrg:'Yes'}
+];
+const CURRENT_USER='priyap'; // signed-in user (matches the PP avatar)
+function profileFor(alias){
+ const p=PEOPLE.find(x=>x.alias===alias)||{alias,name:alias.replace(/[._-]+/g,' ').replace(/\b\w/g,c=>c.toUpperCase()),title:'Data Scientist',persona:'Data Scientist',team:'DAAI Analytics',sbu:'Commercial',fteMgr:'alexk',malaOrg:'Yes'};
+ return Object.assign({leader:'CE&S Data & AI Leadership',sbuLeads:p.sbu+' SBU Leadership',teamDL:p.team.toLowerCase().replace(/[^a-z0-9]+/g,'-')},p);
+}
+function searchPeople(q){q=(q||'').trim().toLowerCase();if(!q)return PEOPLE.slice(0,6);return PEOPLE.filter(p=>p.name.toLowerCase().includes(q)||p.alias.includes(q)||p.title.toLowerCase().includes(q)).slice(0,6)}
+function aliasOf(v){v=(v||'').trim();const m=v.match(/\(([^)]+)\)\s*$/);if(m)return m[1].toLowerCase();const byName=PEOPLE.find(p=>p.name.toLowerCase()===v.toLowerCase());return byName?byName.alias:v.toLowerCase()}
+function lookupUser(forced){
+ const d=S.draft; if(!d) return; const alias=forced||aliasOf(d.a.user);
+ if(alias.length<2||/\s/.test(alias)){if(d.a.user&&d.a.user.trim())S.errors.user='Enter a user alias without spaces, e.g. priyap.';render();return}
+ const p=profileFor(alias); d.auto=d.auto||{};
+ d.a.user=p.name; d.userAlias=alias; d.auto.user=true; delete S.errors.user;
+ formsFor(d).forEach(fs=>fs&&fs.forEach(f=>{if(f.auto&&p[f.auto]!=null){d.a[f.id]=p[f.auto];d.auto[f.id]=true;delete S.errors[f.id]}}));
+ render(); toast('Details filled from '+p.name+'’s profile. Check the fields in blue.');
+}
+function formsFor(d){
+ if(d.type==='individual') return d.variant==='existing'?[IND_EX_DETAILS,IND_JUST,null]:[IND_NEW_DETAILS,IND_JUST,null];
+ return FLOWS[d.type].forms;
+}
+
+/* ---------- state ---------- */
+const store={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const S={
+ screen:'home', hist:[], dashOpen:false,
+ dash:{view:'requests',cat:null,status:'All statuses',sort:'date',asc:false,menu:false},
+ requests:store.get('mcaps_requests',[]),
+ draft:null, errors:{}, openDD:null, openCrit:{}, reviewTab:0, fromReview:false, lastId:null, modal:null, showAll:false, q:''
+};
+let nextId=store.get('mcaps_next',10516);
+function save(){store.set('mcaps_requests',S.requests);store.set('mcaps_next',nextId)}
+function go(screen,push=true){if(push&&S.screen!==screen)S.hist.push(S.screen);S.screen=screen;S.openDD=null;render();window.scrollTo(0,0)}
+function back(){const p=S.hist.pop();if(p){if(p==='sfc')return back();S.screen=p;S.openDD=null;render();window.scrollTo(0,0)}else go('home',false)}
+function toast(msg){document.querySelectorAll('.toast').forEach(x=>x.remove());const t=document.createElement('div');t.setAttribute('role','status');t.className='toast';t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),2600)}
+function newDraft(type,variant){
+ const d={type,variant:variant||null,step:0,a:{},approvals:JSON.parse(JSON.stringify(SYS_APPROVALS)),reports:JSON.parse(JSON.stringify(REPORTS)),selReport:null,attest:false};
+ // prefills & defaults
+ [IND_NEW_DETAILS,IND_EX_DETAILS,SYS_DETAILS,REP_DETAILS].forEach(fs=>fs.forEach(f=>{if(f.prefill&&d.a[f.id]==null)d.a[f.id]=f.prefill;if(f.def&&d.a[f.id]==null)d.a[f.id]=f.def}));
+ d.auto={};d.a.refresh={n:'',freq:'Hourly',from:'',to:''}; d.a.duration={n:12,unit:'Months'};
+ // auto-populate the signed-in user's profile (shown in blue)
+ const me=profileFor(CURRENT_USER); d.a.user=me.name; d.userAlias=me.alias; d.auto.user=true;
+ [IND_NEW_DETAILS,IND_EX_DETAILS,SYS_DETAILS,REP_DETAILS].forEach(fs=>fs.forEach(f=>{if(f.auto&&me[f.auto]!=null){d.a[f.id]=me[f.auto];d.auto[f.id]=true}}));
+ return d;
+}
+
+/* ---------- shell ---------- */
+function navbar(kind,title){
+ const right=`<div class="navright"><button class="pill inert" tabindex="-1">Admin Board</button><button class="pill inert" tabindex="-1">New Capability Requests</button><button class="pill live" data-act="homeDash">Request Dashboard</button><div class="avatar">PP</div></div>`;
+ if(kind==='home') return `<header class="nav"><div class="brand"><div class="logo">${I.home}</div><div class="brand-text"><b>MCAPS - Core</b><small>Data &amp; Applied AI</small></div><span class="app">Support App</span></div>${right}</header>`;
+ return `<header class="nav form"><button class="navback" data-act="navback">${I.back}<span>${esc(title||'Access Request Form')}</span></button>${right}</header>`;
+}
+
+/* ---------- home ---------- */
+function home(){
+ const cards=[
+  ['New Capability Request','Submit business requirements for a new report, dashboard, dataset, or solution.',I.newdoc,false],
+  ['Enhancement Request','Request improvements or new features for existing reports and datasets.',I.plus,false],
+  ['Report Issue','Report data issues, errors, or incorrect results in existing reports.',I.warn,false],
+  ['Access Request','Request access to reports, dashboards, data sources, applications, and other supported resources.',I.key,true]];
+ let h=`<main class="wrap" style="padding-top:44px"><div class="home-head"><h1 class="big">What do you need?</h1><span>Not sure which to choose? <a class="inert" style="cursor:default">Contact PM</a></span></div>
+ <div class="svc-grid">${cards.map(c=>`<${c[3]?'button data-act="startAccess"':'div'} class="svc ${c[3]?'live':''}"><div class="ic">${c[2]}</div><h3>${c[0]}</h3><p>${c[1]}</p></${c[3]?'button':'div'}>`).join('')}</div>
+ <div class="dash-btns"><button class="sec-btn inert" tabindex="-1">Issue/Enhancement Dashboard</button><button class="sec-btn inert" tabindex="-1">New Capability Dashboard</button><button class="sec-btn live ${S.dashOpen?'active':''}" data-act="toggleDash">Request Access Dashboard</button></div>`;
+ if(S.dashOpen) h+=dashboard();
+ else h+=`<div class="dash" style="display:grid;place-items:center;height:310px;min-height:0"><span class="muted">Select <b>Request Access Dashboard</b> to see where your access requests stand.</span></div>`;
+ return h+'</main>';
+}
+function dashboard(){
+ const D=S.dash;
+ const mine=S.requests;
+ const active=mine.filter(r=>r.status==='Active');
+ const base=D.view==='access'?active:mine;
+ const cats=['Reporting','Datamart','MI/SPN'];
+ const cnt=c=>base.filter(r=>FLOWS[r.type].cat===c).length;
+ let list=base.filter(r=>!D.cat||FLOWS[r.type].cat===D.cat);
+ if(D.status!=='All statuses') list=list.filter(r=>r.status===D.status);
+ list=list.slice().sort((a,b)=>D.sort==='az'?a.title.localeCompare(b.title):(b.ts-a.ts));
+ if(D.asc) list.reverse();
+ return `<section class="dash"><div class="dash-top"><div><h2>Request Access Dashboard</h2><p>See what you can access, when it expires, and where your requests stand.</p></div>
+ <div class="seg"><button class="${D.view==='access'?'on':''}" data-act="dview" data-v="access">My access <span class="count">${active.length}</span></button><button class="${D.view==='requests'?'on':''}" data-act="dview" data-v="requests">My requests <span class="count">${mine.length}</span></button></div></div>
+ <div class="cats">${cats.map(c=>`<button class="cat ${D.cat===c?'on':''}" data-act="dcat" data-v="${c}">${c} <span class="count">${cnt(c)}</span></button>`).join('')}</div>
+ <div class="tools"><button class="tool ${D.status!=='All statuses'?'on':''}" data-act="dmenu">${I.filter} Filter: ${esc(D.status)} ${I.chevD}</button>
+ <button class="tool ${D.sort==='date'?'on':''}" data-act="dsort" data-v="date">${D.view==='access'?'Expiry date':'Submitted date'} ${D.sort==='date'?(D.asc?I.arrowUp:I.arrowDn):''}</button>
+ <button class="tool ${D.sort==='az'?'on':''}" data-act="dsort" data-v="az">A-Z</button>
+ ${D.menu?`<div class="menu">${['All statuses','Pending','Active'].map(s=>`<button data-act="dstatus" data-v="${s}">${s}</button>`).join('')}</div>`:''}</div>
+ ${list.length?list.map(r=>`<div class="row"><div><b>${esc(FLOWS[r.type].short)}</b><span class="sub">${esc(r.title)} · #${r.id}</span></div><small>Submitted ${esc(r.date)}</small><span class="status ${r.status==='Active'?'active':''}">${esc(r.status)}</span><a data-act="viewReq" data-id="${r.id}">View</a></div>`).join('')
+  :`<div class="empty">${D.view==='access'?'No Active Access Found.':'No Active Requests Found.'}</div>`}
+ </section>`;
+}
+
+/* ---------- chooser / SFC / variant ---------- */
+function chooser(){
+ const t=[['report','Report Access (DAAI Hub)','View a Power BI report or dashboard someone has already built'],['individual','Individual Access (Datamart/ Tabular)','Query the underlying data yourself'],['system','System Access (MI/SPN)','Let a pipeline or app read data with a managed identity or service principle']];
+ return `<main class="wrap"><section class="card chooser"><h1>What do you need access to?</h1><p class="lead">Each type has its own short form and approval path. Pick one; you can submit another request afterwards.</p>
+ ${t.map(x=>`<button class="atype" data-act="pickType" data-v="${x[0]}"><span class="ic">${I.chart}</span><span><b>${x[1]}</b><span>${x[2]}</span></span><span class="chev">${I.chevR}</span></button>`).join('')}
+ <div class="note">${I.info}<div><b>Not sure?</b> If you want to look at numbers in a dashboard, choose Report access. If you need to write your own queries, choose Data access. If a script or app needs the data, choose MI/SPN.</div></div></section></main>`;
+}
+function sfc(){
+ return `<main class="wrap" style="padding-top:76px"><section class="card loader"><h2>Performing SFC Approval Check...</h2><div class="bar" role="progressbar" aria-label="SFC approval check in progress"><u><i></i></u></div><div class="muted">This may take a few seconds</div>
+ <div class="warn-toast">${I.infoS} Note: Do not close, refresh, or click back button on this page. Your data might be lost.</div></section></main>`;
+}
+function variant(){
+ return `<main class="wrap"><section class="card chooser" style="padding-bottom:40px"><h1>Tell us about your access</h1><p class="lead" style="margin-bottom:52px">Choose the path that matches your current UDP Datamart Access.</p>
+ <div class="choice-grid"><button class="choice" data-act="pickVariant" data-v="new"><div class="ic">${I.docAdd}</div><h3>New User Access</h3><p>Request UDP Datamart or Tabular access for the first time; start here as a new user for data access</p></button>
+ <button class="choice" data-act="pickVariant" data-v="existing"><div class="ic">${I.reload}</div><h3>Existing User Access</h3><p>Request additional Datamarts or Tabular models under an access type that has already been approved</p></button></div>
+ <div class="note">${I.info}<div><b>Existing User Access example:</b> If you already have approval for CESBI Commercial Mart GA and need the same level of access to CESBI VDM Mart GA, use the existing user form.</div></div></section></main>`;
+}
+
+/* ---------- form flow ---------- */
+function stepper(d){
+ const fl=FLOWS[d.type];
+ return `<nav class="stepper" aria-label="Progress">${fl.steps.map((s,i)=>{const c=i<d.step?'done':i===d.step?'cur':'';return `${i?`<span class="sline ${i<=d.step?'on':''}"></span>`:''}<button class="step ${c}" ${i<d.step?`data-act="gostep" data-v="${i}"`:'tabindex="-1"'} ${i===d.step?'aria-current="step"':''}><span class="dot">${i<d.step?I.check:i+1}</span><span class="lbl-t">${s}</span></button>`}).join('')}</nav>
+ <div class="stepinfo">${I.infoB}<b>${fl.info[d.step][0]}</b><i class="sdash"></i><span>${fl.info[d.step][1]}</span></div>`;
+}
+function words(s){return (s||'').trim().split(/\s+/).filter(Boolean).length}
+function visible(f,a){return !f.showIf||f.showIf(a)}
+function fieldHTML(f,d){
+ const a=d.a, err=S.errors[f.id], star=f.req?'<span class="req">*</span>':'';
+ if(!visible(f,a)) return '';
+ const em=err?`<div class="errmsg">${err}</div>`:'';
+ switch(f.t){
+ case 'head': return `<h2 class="${f.first?'':'sp'}">${f.label}</h2><p class="desc">${f.desc}</p>`;
+ case 'text': {const au=d.auto&&d.auto[f.id];return `<div class="fld"><label class="lbl ${f.big?'strong':''}" for="f_${f.id}">${f.label}${star}</label>${f.search?'<div class="search-inp">'+I.search:''}<input id="f_${f.id}" class="inp ${err?'err':''} ${au?'auto':''}" data-f="${f.id}" ${f.lookup?'data-lookup="1" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="ulist"':''} placeholder="${f.lookup?'Search by name or alias':'Type here'}" value="${esc(a[f.id]||'')}">${f.lookup?'<div class="ulist" id="ulist" role="listbox" hidden></div>':''}${f.search?'</div>':''}${f.lookup?(au?`<div class="autohint">Found ${esc(a[f.id])} (${esc(d.userAlias||'')}). Fields in blue were filled from their profile. Review them and edit anything that’s wrong.</div>`:'<div class="autohint muted">Start typing a name or alias, then pick the person to fill in their details. <span class="sample">Sample directory data in this prototype.</span></div>'):''}${em}</div>`;}
+ case 'toggle': {const on=a[f.id]==='Yes';const au=d.auto&&d.auto[f.id];return `<div class="tgl-row ${au?'auto':''}"><span class="lbl">${f.label}${star}</span><div class="tgl">No<button class="switch ${on?'on':''}" role="switch" aria-checked="${on}" data-act="tgl" data-f="${f.id}"></button>Yes</div></div>`;}
+ case 'chips': {const v=a[f.id];const on=o=>f.multi?(v||[]).includes(o):v===o;return `<div class="fld"><span class="lbl">${f.label}${star}${f.multi?' <span class="hint">Select all that apply</span>':''}</span><div class="chips">${f.options.map(o=>`<button class="chip ${on(o)?'on':''}" data-act="chip" data-f="${f.id}" data-v="${esc(o)}">${esc(o)}</button>`).join('')}</div>${em}</div>`;}
+ case 'dd': {const v=a[f.id];const sel=f.multi?(v||[]):(v?[v]:[]);const txt=sel.length?(f.multi&&sel.length>1?sel.length+' selected: '+sel.join(', '):sel[0]):'Select most relevant choice';const open=S.openDD===f.id;
+  return `<div class="fld half"><span class="lbl">${f.label}${star}</span><div class="dd"><button class="dd-btn ${sel.length?'val':''} ${err?'err':''}" data-act="dd" data-f="${f.id}"><span>${esc(txt)}</span>${open?I.chevU:I.chevD}</button>
+  ${open?`<div class="dd-list">${f.multi?`<button class="opt ${sel.length===f.options.length?'on':''}" data-act="ddall" data-f="${f.id}"><span class="box">${I.checkS}</span>Select All</button>`:''}${f.options.map(o=>`<button class="opt ${sel.includes(o)?'on':''} ${f.multi?'':'single'}" data-act="ddopt" data-f="${f.id}" data-v="${esc(o)}">${f.multi?`<span class="box">${I.checkS}</span>`:''}${esc(o)}</button>`).join('')}</div>`:''}</div>${em}</div>`;}
+ case 'ta': {const w=words(a[f.id]);const k=d.type+f.id;return `<div class="fld"><label class="lbl" for="f_${f.id}">${f.label}${star}</label><div class="ta-wrap ${err?'err':''}"><textarea id="f_${f.id}" class="ta" data-f="${f.id}" placeholder="Type here">${esc(a[f.id]||'')}</textarea>${f.min?`<span class="wc ${w>=f.min?'ok':''}" data-wc="${f.id}">${w} / ${f.min} word min</span>`:''}</div>
+  ${f.crit?`<div class="crit"><button data-act="crit" data-v="${k}" aria-expanded="${S.openCrit[k]!==false}">See response criteria and example response ${S.openCrit[k]!==false?I.chevU:I.chevD}</button>${S.openCrit[k]!==false?`<div class="body"><h4>A strong answer covers</h4><ul>${f.crit.covers.map(c=>`<li>${esc(c)}</li>`).join('')}</ul><h4>Example Response</h4><p>${esc(f.crit.example)}</p></div>`:''}</div>`:''}${em}</div>`;}
+ case 'refresh': {const r=a.refresh;return `<div class="fld"><span class="lbl">${f.label}</span>
+  <div class="inline" style="gap:24px;margin-bottom:16px"><span class="muted" style="width:70px">Refresh Frequency</span>${numStep('refresh.n',r.n)}<div class="chips">${OPT.freq.map(o=>`<button class="chip ${r.freq===o?'on':''}" data-act="refFreq" data-v="${o}">${o}</button>`).join('')}</div></div>
+  <span class="lbl muted">Typical Query Window</span><div class="inline" style="gap:20px">${numStep('refresh.from',r.from)}<span>to</span>${numStep('refresh.to',r.to)}<span>hours</span></div></div>`;}
+ case 'duration': {const r=a.duration;return `<div class="fld"><span class="lbl">${f.label}${star}</span><div class="inline" style="gap:24px">${numStep('duration.n',r.n)}<div class="chips">${['Hours','Days','Weeks','Months'].map(o=>`<button class="chip ${r.unit===o?'on':''}" data-act="durUnit" data-v="${o}">${o}</button>`).join('')}</div></div></div>`;}
+ }
+ return '';
+}
+function numStep(path,v){return `<div class="stepper-num"><button class="rb" data-act="num" data-p="${path}" data-d="-1" aria-label="decrease">${I.minus}</button><input class="num" data-num="${path}" placeholder="#" value="${esc(v)}"><button class="rb" data-act="num" data-p="${path}" data-d="1" aria-label="increase">${I.plusS}</button></div>`}
+function formPanel(fields,d){
+ const fs=fields.map((f,i)=>i===0&&f.t==='head'?Object.assign({},f,{first:true}):f);
+ return `<section class="panel">${fs.map(f=>fieldHTML(f,d)).join('')}</section>`;
+}
+const sysNeed=c=>c.state==='none'||c.state==='expired';
+const fmtShort=iso=>{const [y,m,dd]=iso.split('-');return `${m}/${dd}/${y.slice(2)}`};
+function sysCard(c){
+ const st=c.state, ok=!sysNeed(c);
+ const meta={none:['No previous approvals',''],expired:[c.meta||'Expired','exp'],valid:[c.meta,'soon'],uploaded:[I.checkC+' Uploaded · Expires '+(c.expiry?fmtShort(c.expiry):''),'chk'],exempt:[I.checkC+' Exemption requested','chk']}[st];
+ let prev;
+ if(st==='uploaded'&&c.file&&c.file.img) prev=`<div class="ph doc"><img src="${esc(c.file.url)}" alt="Uploaded approval for ${esc(c.name)}"></div>`;
+ else if(st==='uploaded') prev=`<div class="ph doc file">${I.fileDoc}<span>${esc(c.file?c.file.name:'Approval file')}</span></div>`;
+ else if(st==='valid') prev=`<div class="ph doc mini"><i></i><i></i><i class="s"></i><i></i><i class="s"></i><i></i></div>`;
+ else if(st==='exempt') prev=`<div class="ph doc reason"><b>Reason</b><span>${esc(c.reason)}</span></div>`;
+ else prev=`<div class="ph"><span class="q">?</span><small>${st==='expired'?'File expired':'No file yet'}</small></div>`;
+ let acts='';
+ if(st==='none'||st==='expired') acts=`<button class="ab-o" data-act="apprOpen" data-kind="exempt" data-id="${c.id}">I am exempt</button><button class="ab-f" data-act="apprOpen" data-kind="upload" data-id="${c.id}">${st==='expired'?'Renew':'Get approved'}</button>`;
+ else if(st==='uploaded') acts=`<button class="ab-o" data-act="apprOpen" data-kind="upload" data-id="${c.id}">Replace</button><button class="ab-d" tabindex="-1">Approval uploaded</button>`;
+ else if(st==='exempt') acts=`<button class="ab-o" data-act="apprUndo" data-id="${c.id}">Undo</button><button class="ab-d" tabindex="-1">Exempt</button>`;
+ else acts=`<button class="ab-d" tabindex="-1">Approval Confirmed</button>`;
+ return `<div class="ac ${ok?'ok':''}"><div class="meta ${meta[1]}">${meta[0]}</div>${prev}
+  <div class="ttl"><h4>${esc(c.name)}</h4><span class="tip" tabindex="0" title="${esc(c.about||'')}" aria-label="About ${esc(c.name)}: ${esc(c.about||'')}">${I.infoS}</span></div>
+  <div class="acts">${acts}</div></div>`;
+}
+function apprModal(){
+ const M=S.apprModal, d=S.draft; if(!M||!d) return '';
+ const c=d.approvals.find(x=>x.id===M.id); const e=M.err||{};
+ const close=`<button class="mx" data-act="mclose" aria-label="Close">${I.x}</button>`;
+ if(M.kind==='exempt') return `<div class="modal-bg" data-act="mclose"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">${close}
+  <h3 id="mt">Mark ${esc(c.name)} as exempt</h3><p>Tell the reviewer why this approval doesn't apply. They'll confirm the exemption.</p>
+  <label class="lbl" for="mreason">Reason for exemption<span class="req">*</span></label>
+  <textarea id="mreason" class="inp mta ${e.reason?'err':''}" data-m="reason" placeholder="e.g. The pipeline only reads aggregated, non-personal data.">${esc(M.reason||'')}</textarea>${e.reason?`<div class="errmsg">${e.reason}</div>`:''}
+  <div class="foot"><button class="btn sec" data-act="mclose">Cancel</button><button class="btn pri" data-act="msave">Mark as exempt</button></div></div></div>`;
+ const f=M.file;
+ return `<div class="modal-bg" data-act="mclose"><div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="mt" data-stop="1">${close}
+  <h3 id="mt">${c.state==='expired'?'Renew':'Upload'} ${esc(c.name)}</h3><p>Upload the signed approval and tell us when it expires. We'll remind you 30 days before.</p>
+  <span class="lbl">Approval document<span class="req">*</span></span>
+  <label class="drop ${e.file?'err':''} ${f?'has':''}" for="mfile" data-drop="1" tabindex="0" role="button" aria-label="Upload approval document">${f?`${f.img?`<img src="${esc(f.url)}" alt="">`:I.fileDoc}<b>${esc(f.name)}</b><small>${(f.size/1048576).toFixed(2)} MB · click or drop to replace</small>`:`${I.upload}<b>Drag a file here or browse</b><small>PNG, JPG or PDF · up to 10 MB</small>`}</label>
+  <input type="file" id="mfile" accept=".png,.jpg,.jpeg,.pdf,image/png,image/jpeg,application/pdf" hidden>${e.file?`<div class="errmsg">${e.file}</div>`:''}
+  <label class="lbl" for="mdate" style="margin-top:22px">Approval expiry date<span class="req">*</span></label>
+  <input type="date" id="mdate" class="inp mdate ${e.date?'err':''}" data-m="date" min="${tomorrowISO()}" value="${esc(M.date||'')}">${e.date?`<div class="errmsg">${e.date}</div>`:''}
+  <div class="foot"><button class="btn sec" data-act="mclose">Cancel</button><button class="btn pri" data-act="msave">Save approval</button></div></div></div>`;
+}
+function tomorrowISO(){const t=new Date();t.setDate(t.getDate()+1);return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`}
+function setModalFile(file){
+ const M=S.apprModal; if(!M||!file) return;
+ const okType=/^(image\/(png|jpeg)|application\/pdf)$/.test(file.type)||/\.(png|jpe?g|pdf)$/i.test(file.name);
+ M.err=M.err||{};
+ if(!okType){M.err.file='Please choose a PNG, JPG or PDF file.';render();return}
+ if(file.size>10*1048576){M.err.file='That file is over 10 MB. Please choose a smaller file.';render();return}
+ if(M.file&&M.file.url&&M.file.temp) URL.revokeObjectURL(M.file.url);
+ M.file={name:file.name,size:file.size,img:/^image\//.test(file.type),url:URL.createObjectURL(file),temp:true};
+ delete M.err.file; render();
+}
+function approvalCard(c,d,mode){
+ const st=c.state;
+ const ok=st==='valid'||st==='checked'||st==='confirmed'||st==='exempt';
+ const metas={none:['No previous approvals',''],valid:[c.meta||'Approved','soon'],expired:['Expired','exp'],checked:[I.checkC+' Approval Checked','chk'],confirmed:[I.checkC+' Approval Confirmed','chk'],exempt:[I.checkC+' Marked exempt','chk']};
+ const m=metas[st];
+ let acts='';
+ if(st==='none') acts=`<button class="ab-o" data-act="appr" data-id="${c.id}" data-v="exempt">I am Exempt</button><button class="ab-f" data-act="appr" data-id="${c.id}" data-v="confirmed">Get Approved</button>`;
+ else if(st==='expired') acts=`<button class="ab-o" data-act="appr" data-id="${c.id}" data-v="exempt">I am Exempt</button><button class="ab-f" data-act="appr" data-id="${c.id}" data-v="confirmed">Renew</button>`;
+ else if(st==='exempt') acts=`<button class="ab-o" data-act="appr" data-id="${c.id}" data-v="${c.orig||'none'}">Undo</button><button class="ab-d" tabindex="-1">Exempt</button>`;
+ else acts=`<button class="ab-d" tabindex="-1">Approval Confirmed</button>`;
+ const sel=mode==='report'&&d.selReport===c.id;
+ return `<div class="ac ${ok?'ok':''} ${sel?'sel':''} ${mode==='report'?'pick':''}" ${mode==='report'?`data-act="pickReport" data-id="${c.id}"`:''}>
+  <div class="meta ${m[1]}">${m[0]}</div><div class="ph">?</div><span class="flag"></span>
+  <h4>${esc(c.name||'RAI Approval')}</h4><div class="s">${esc(c.sub||'Subtitle')}</div><div class="r">${ok?'Requirement met':'Requirement'}</div>
+  <div class="acts">${acts}</div></div>`;
+}
+function approvalStep(d){
+ const total=d.approvals.length, need=d.approvals.filter(sysNeed).length, done=total-need;
+ const q=S.q.toLowerCase();
+ // sort as the user types: best matches first, the rest after them (greyed)
+ const score=c=>{if(!q)return 0;const n=c.name.toLowerCase(),ab=(c.about||'').toLowerCase();
+   if(n.startsWith(q))return 1;if(n.split(/\s+/).some(w=>w.startsWith(q)))return 2;if(n.includes(q))return 3;if(q.length>=3&&ab.split(/[^a-z0-9&]+/).some(w=>w.startsWith(q)))return 4;return 9};
+ const list=d.approvals.map((c,i)=>({c,i,s:score(c)})).sort((x,y)=>x.s-y.s||x.i-y.i);
+ const hits=list.filter(x=>x.s<9).length;
+ return `<section class="panel"><h2 style="margin-bottom:6px">Approval Check</h2><p class="desc">Each approval needs proof and an expiry date. Approvals already on file are reused automatically.</p>
+ <div class="appr-top" style="margin-bottom:12px"><div class="srch" style="max-width:368px">${I.search}<input class="inp" data-q="1" placeholder="Search approvals" aria-label="Search approvals" value="${esc(S.q)}"><button class="x" data-act="clearq" aria-label="Clear search">${I.x}</button></div>
+ <span class="need ${need?'':'ok'}">${need?need+' more approval'+(need>1?'s':'')+' needed':'All approvals in place'}</span></div>
+ ${q?`<p class="sortnote" aria-live="polite">${hits?`${hits} match${hits>1?'es':''} for “${esc(S.q)}” shown first`:`No approvals match “${esc(S.q)}”`}</p>`:''}<div class="pbar" role="progressbar" aria-valuemin="0" aria-valuemax="${total}" aria-valuenow="${done}" aria-label="${done} of ${total} approvals in place"><i style="width:${done/total*100}%"></i></div>
+ <div class="ag sys">${list.map((x,k)=>(q&&x.s===9&&(k===0||list[k-1].s!==9)&&hits?'<div class="odiv" role="separator"><span>Other approvals</span></div>':'')+sysCard(x.c)).join('')}</div>${S.errors.appr?`<div class="errmsg" style="text-align:center;margin-top:16px">${S.errors.appr}</div>`:''}</section>`;
+}
+function repCard(r,d,hide){
+ const on=d.selReport===r.id;
+ return `<div class="rc ${on?'on':''} ${hide?'more':''}" role="radio" aria-checked="${on}" tabindex="0" data-act="pickReport" data-id="${r.id}">
+  <div class="ph"><span class="q">?</span></div>
+  <div class="ttl"><h4>${esc(r.name)}</h4><span class="tip" title="${esc(r.get)}">${I.infoS}</span></div>
+  <div class="grp">Group: ${esc(r.group)}</div></div>`;
+}
+function reportStep(d){
+ const q=S.q.toLowerCase();
+ let list=d.reports.filter(r=>!q||(r.name+' '+r.group+' '+r.get+' '+r.tags.join(' ')).toLowerCase().includes(q));
+ const lim=S.repLimit||6, more=Math.max(0,list.length-lim);
+ const sel=d.reports.find(r=>r.id===d.selReport);
+ return `<section class="panel"><h2>Select the Report</h2><p class="desc" style="margin:0 0 8px;color:#000;font-size:13px">Search by report name, team, or what you're trying to see</p>
+ <div class="appr-top"><div class="srch">${I.search}<input class="inp" data-q="1" aria-label="Search reports" value="${esc(S.q)}"><button class="x" data-act="clearq" aria-label="Clear search">${I.x}</button></div><button class="tagdd inert" tabindex="-1">Tag 1 ${I.chevD}</button><button class="tagdd inert" tabindex="-1">Tag 2 ${I.chevD}</button></div>
+ <div class="rgrid" role="radiogroup" aria-label="Reports">${list.map((r,k)=>repCard(r,d,k>=lim&&!S.showAll)).join('')||'<div class="empty" style="grid-column:1/-1">No reports match your search.</div>'}</div>
+ <button class="showall" data-act="showAll" ${more?'':'hidden'}>${S.showAll?'Show fewer reports':`Show all reports (+<span class="mc">${more}</span> more)`} ${S.showAll?I.chevU:I.chevD}</button>${more?'':'<div class="sa-gap" style="height:20px"></div>'}
+ <div class="about" aria-live="polite">${I.info}<div><b class="ah">About the selected report</b>${sel?`<div class="an">${esc(sel.name)}</div><div><b>What you get:</b> ${esc(sel.get)}</div><div><b>Who it's for:</b> ${esc(sel.who)}</div><div><b>Approval:</b> ${esc(sel.appr)}. Estimated turnaround: ${esc(sel.eta)}.</div>`:'<div class="muted">Select a report above to see what you get, who it’s for and who approves it.</div>'}</div></div>
+ ${S.errors.report?`<div class="errmsg" style="margin-top:12px">${S.errors.report}</div>`:''}</section>`;
+}
+function attestStep(d){
+ return `<section class="panel"><h2>Data Attestation Form</h2><p class="desc">By accepting this attestation, you confirm your understanding of Microsoft, DAAI and regulatory data-handling requirements.</p>
+ <div class="attest">${Array(5).fill('<p>'+LOREM+'</p>').join('')}</div>
+ <div class="chk ${d.attest?'on':''}" role="checkbox" aria-checked="${d.attest}" tabindex="0" data-act="attest"><span class="box">${d.attest?I.checkS:''}</span>I have read and agree to the data attestation above.</div>
+ ${S.errors.attest?`<div class="errmsg">${S.errors.attest}</div>`:''}</section>`;
+}
+function fmtVal(f,a){
+ const v=a[f.id];
+ if(f.t==='refresh'){const r=a.refresh;return (r.n?r.n+' × ':'')+r.freq+(r.from||r.to?` · query window ${r.from||'?'} to ${r.to||'?'} hours`:'')}
+ if(f.t==='duration'){const r=a.duration;return r.n?`${r.n} ${r.unit}`:''}
+ if(Array.isArray(v)) return v.join(', ');
+ if(f.t==='toggle') return v||'No';
+ return v||'';
+}
+function reviewSections(d){
+ const fl=FLOWS[d.type], forms=formsFor(d), secs=[];
+ fl.steps.slice(0,3).forEach((s,i)=>{
+  if(d.type==='system'&&i===0) secs.push({title:'Approval Check',step:0,rows:d.approvals.map(c=>[c.name,({none:'Missing',expired:c.meta||'Expired',valid:'On file · '+c.meta,uploaded:`Uploaded ${c.file?c.file.name:''} · Expires ${c.expiry?fmtShort(c.expiry):''}`,exempt:'Exemption requested: '+(c.reason||'')})[c.state]])});
+  else if(d.type==='report'&&i===0){const r=d.reports.find(x=>x.id===d.selReport);secs.push({title:'Report Selection',step:0,rows:[['Report',r?r.name:''],['Group',r?r.group:''],['What you get',r?r.get:''],['Approval',r?r.appr:'']]})}
+  else if(d.type==='individual'&&i===2) secs.push({title:'Data Attestation',step:2,rows:[['Data attestation',d.attest?'Accepted':'Not accepted']]});
+  else {const fs=forms[i]||[];const rows=[];let groups=[];let cur={title:s,rows:[]};
+   fs.forEach(f=>{if(f.t==='head'){if(cur.rows.length)groups.push(cur);cur={title:f.label.replace('User Detail','User Details').replace('Access Request Detail','Access Request Details'),rows:[]}}else if(visible(f,d.a))cur.rows.push([f.label.replace(/<[^>]+>/g,''),fmtVal(f,d.a)])});
+   if(cur.rows.length)groups.push(cur);secs.push({title:s,step:i,groups});}
+ });
+ return secs;
+}
+const RV_LABELS={report:['Report Selection','Access Details','Business Justification'],system:['Approval Check','Access Details','Business Justification'],individual:['Access Details','Business Justification','Data Attestation']};
+function reviewStep(d){
+ const secs=reviewSections(d), t=S.reviewTab, s=secs[t], L=RV_LABELS[d.type];
+ const rowsHTML=rows=>`<dl class="kv">${rows.map(r=>`<div><dt>${esc(r[0])}</dt><dd class="${r[1]?'':'none'}">${r[1]?esc(r[1]):'No response'}</dd></div>`).join('')}</dl>`;
+ const body=s.groups?s.groups.map(g=>`<h3 class="rv-h">${esc(g.title)}</h3>${rowsHTML(g.rows)}`).join(''):`<h3 class="rv-h">${esc(s.title)}</h3>${rowsHTML(s.rows)}`;
+ return `<section class="panel rv"><h2>Review</h2><p class="desc">Check your answers before you submit. Jump back to any step to change something.</p>
+ <div class="jumps" role="tablist">${L.map((x,i)=>`<button class="jump ${i===t?'on':''}" role="tab" aria-selected="${i===t}" data-act="rvtab" data-v="${i}"><span class="dot">${i+1}</span><span><small>View</small><b>${x}</b></span></button>`).join('')}</div>
+ <div class="yr"><div class="yr-head"><h2>Your Request</h2><button class="editb" data-act="editStep" data-v="${s.step}">${I.pencil} Edit ${esc(L[t])}</button></div>${body}</div></section>`;
+}
+function flow(){
+ const d=S.draft, fl=FLOWS[d.type], forms=formsFor(d), last=fl.steps.length-1;
+ let body='';
+ if(d.step===last) body=reviewStep(d);
+ else if(d.type==='system'&&d.step===0) body=approvalStep(d);
+ else if(d.type==='report'&&d.step===0) body=reportStep(d);
+ else if(d.type==='individual'&&d.step===2) body=attestStep(d);
+ else body=formPanel(forms[d.step],d);
+ const showBack=d.step>0||d.type==='individual';
+ return `<main class="wrap">${stepper(d)}${body}<div class="foot">${showBack?`<button class="btn sec" data-act="prev">${I.prev} Back</button>`:'<span></span>'}${d.step===last?`<button class="btn pri" data-act="submit">Submit</button>`:`<button class="btn pri" data-act="next">Next ${I.next}</button>`}</div>
+ ${S.fromReview&&d.step<last?`<button class="btn pri ret" data-act="toReview">Return to Review ${I.next}</button>`:''}</main>`;
+}
+function validate(d){
+ const e={}, fl=FLOWS[d.type], forms=formsFor(d);
+ if(d.type==='report'&&d.step===0&&!d.selReport) e.report='Select one report to continue.';
+ if(d.type==='system'&&d.step===0&&d.approvals.some(sysNeed)) e.appr='Upload proof or mark exempt for each approval still needed before continuing.';
+ if(d.type==='individual'&&d.step===2&&!d.attest) e.attest='Please accept the data attestation to continue.';
+ const fs=forms[d.step];
+ if(fs&&!(d.type!=='individual'&&d.step===0)) fs.forEach(f=>{
+  if(!f.req||!visible(f,d.a)) return;
+  const v=d.a[f.id];
+  if(f.t==='text'&&!(v||'').trim()) e[f.id]='This field is required.';
+  if(f.t==='dd'&&(!v||(Array.isArray(v)&&!v.length))) e[f.id]='Select at least one option.';
+  if(f.t==='chips'&&(!v||(Array.isArray(v)&&!v.length))) e[f.id]='Choose an option.';
+  if(f.t==='ta'&&words(v)<f.min) e[f.id]=`Please write at least ${f.min} words (${words(v)} so far).`;
+ });
+ return e;
+}
+
+/* ---------- submission & details ---------- */
+function submitted(){
+ const r=S.requests.find(x=>x.id===S.lastId);
+ return `<main class="wrap" style="padding-top:76px"><section class="card success"><div class="tick">${I.bigcheck}</div><h1>Request Submitted Successfully!</h1>
+ <p>Your ${esc(r?FLOWS[r.type].name:'access')} request form has been submitted. You’ll receive updates on the status of your request through email.</p>
+ <div class="btns"><button class="btn sec" data-act="viewReq" data-id="${r&&r.id}">View Details</button><button class="btn pri" data-act="homeDash">Back to Home</button></div></section></main>`;
+}
+function details(){
+ const r=S.requests.find(x=>x.id===S.viewId); if(!r) return home();
+ const fl=FLOWS[r.type];
+ const others=S.requests.filter(x=>x.type===r.type&&x.status==='Active');
+ return `<main class="wrap" style="padding-top:64px">${r.id===S.lastId?`<div class="banner">${I.greencheck}<div><b>Request #${r.id} submitted</b>Your manager has been emailed. You'll be notified here and by email at each step. Nothing else to do right now.</div></div>`:''}
+ <h1 class="big" style="margin-bottom:16px">${esc(fl.short)} - ${esc(r.title)}</h1>
+ <div class="dgrid"><section class="dcard"><div class="yr-head"><h2>Request #${r.id}</h2><button class="btn sec sm" data-act="editReq" data-id="${r.id}">${I.pencil} Edit Access Details</button></div>
+ <div class="facts"><div class="fact"><span>Type</span><span class="tagb tag-type">${esc(fl.cat==='Reporting'?'Report Access':fl.cat==='MI/SPN'?'MI/SPN Access':'Individual Access')}</span></div><div class="fact"><span>Requester</span><span>${esc(r.requester)}</span></div>
+ <div class="fact"><span>Status</span><span class="tagb tag-pend">Pending Manager Approval</span></div><div class="fact"><span>Approver</span><span>${esc(r.approver)}</span></div>
+ <div class="fact"><span>Authentication</span><span>${esc(r.auth)}</span></div><div class="fact"><span>Submitted</span><span>${esc(r.dateTime)}</span></div>
+ <div class="fact"><span>Duration</span><span>${esc(r.duration)}</span></div><div class="fact"><span>Expected by</span><span>${esc(r.expected)}</span></div></div>
+ <div class="just">Justification</div><p>${esc(r.justification)}</p>
+ <div class="dacts"><button class="sec-btn live" data-act="nudge">${I.bell} Nudge Approver</button><button class="sec-btn live" data-act="changeAppr" data-id="${r.id}">Change approver (manager is out)</button><button class="sec-btn live" data-act="startAccess">Request other access</button></div></section>
+ <aside><section class="prog"><h2>Progress</h2>
+ <div class="ps"><span class="c done">${I.checkS}</span><b>Submitted</b><small>${esc(r.dateTime)}</small></div>
+ <div class="ps"><span class="c cur"></span><b>Manager Approval</b><small>Waiting on ${esc(r.approver)} · usually &lt; 1 day</small></div>
+ <div class="ps"><span class="c todo"></span><b>Access Granted</b><small>${r.type==='system'?'The identity gets access automatically':'You get access automatically'}</small></div></section>
+ <section class="mine"><h2>My ${esc(fl.cat)} Access</h2>${others.length?others.map(o=>`<div class="row"><div><b>${esc(o.title)}</b></div><a data-act="viewReq" data-id="${o.id}">View</a></div>`).join(''):`<div class="empty" style="height:220px;font-size:13px">No Active Access Found.</div>`}</section></aside></div></main>`;
+}
+function doSubmit(){
+ const d=S.draft, fl=FLOWS[d.type], now=new Date();
+ const fmtD=x=>x.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+ let title='';
+ if(d.type==='report'){const r=d.reports.find(x=>x.id===d.selReport);title=r?r.name:'Report'}
+ else if(d.type==='individual'){const v=[].concat(d.a.marts||[],d.a.tabular||[]).filter(x=>x!=='NA');title=v.length?v.slice(0,2).join(', ')+(v.length>2?` +${v.length-2}`:''):'UDP Datamart'}
+ else title=(d.a.serviceTree?'Service Tree '+d.a.serviceTree:'Managed identity')+((d.a.authType||'').startsWith('SPN')?' (SPN)':'');
+ const exp=new Date(now.getTime()+86400000);
+ const dur=d.type==='report'?`${d.a.duration.n||12} ${(d.a.duration.unit||'Months').toLowerCase()}`:'12 months';
+ const auth=d.type==='system'?(d.a.authType?d.a.authType.split(' (')[0]:fl.auth):d.type==='report'?(String(d.a.accessType).startsWith('Build')?'Build / QA':'Viewer (read-only)'):fl.auth;
+ const rec={id:d.editId||nextId++,type:d.type,variant:d.variant,title,status:'Pending',ts:now.getTime(),date:fmtD(now),
+  dateTime:now.toLocaleString('en-US',{month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit'}),expected:fmtD(exp),
+  requester:d.a.user||'Priya Patel',approver:d.a.fteMgr||'Your manager',auth,duration:dur,justification:(d.a.q1||'').trim()||fl.sample,draft:JSON.parse(JSON.stringify(d))};
+ const i=S.requests.findIndex(x=>x.id===rec.id); if(i>=0)S.requests[i]=rec; else S.requests.unshift(rec);
+ save(); S.lastId=rec.id; S.draft=null; S.fromReview=false; S.hist=['home']; go('submitted',false);
+}
+
+/* ---------- render ---------- */
+const app=document.getElementById('app');
+function navTitle(){
+ const sc=S.screen; let t=null;
+ if(sc==='flow'&&S.draft) t=S.draft.type;
+ else if(sc==='sfc'||sc==='variant') t='individual';
+ else if(sc==='submitted'||sc==='details'){const r=S.requests.find(x=>x.id===(sc==='details'?S.viewId:S.lastId));if(r)t=r.type}
+ return t?FLOWS[t].name:'Access Request Form';
+}
+function fitReports(){
+ const g=document.querySelector('.rgrid'); if(!g||!S.draft) return;
+ const cols=Math.max(1,getComputedStyle(g).gridTemplateColumns.split(' ').filter(Boolean).length), lim=cols*2;
+ if(lim===S.repLimit) return; S.repLimit=lim;
+ const cards=[...g.querySelectorAll('.rc')];
+ cards.forEach((c,k)=>c.classList.toggle('more',k>=lim&&!S.showAll));
+ const btn=document.querySelector('.showall'), more=Math.max(0,cards.length-lim);
+ if(btn){btn.hidden=!more&&!S.showAll;const mc=btn.querySelector('.mc');if(mc)mc.textContent=more}
+}
+window.addEventListener('resize',()=>{S.repLimit=0;fitReports()});
+function render(){
+ const sc=S.screen; let h='';
+ if(sc==='home') h=navbar('home')+home();
+ else h=navbar('form',navTitle())+({chooser,sfc,variant,flow,submitted,details}[sc]||home)();
+ if(S.modal) h+=S.modal;
+ h+=apprModal();
+ app.innerHTML=h;
+ fitReports();
+ if(S.apprModal&&S.apprModal.focus){S.apprModal.focus=false;const f=document.querySelector('.modal [data-m], .modal .drop');f&&f.focus()}
+}
+
+/* ---------- events ---------- */
+app.addEventListener('click',e=>{
+ const el=e.target.closest('[data-act]');
+ if(S.openDD&&!e.target.closest('.dd')){S.openDD=null;if(!el){render();return}}
+ if(S.dash.menu&&!(el&&(el.dataset.act==='dstatus'||el.dataset.act==='dmenu'))){S.dash.menu=false;if(!el){render();return}}
+ if(!el) return;
+ const act=el.dataset.act, v=el.dataset.v, d=S.draft;
+ switch(act){
+ case 'navback': if(S.screen==='sfc')break; S.draft=null;S.fromReview=false;S.errors={};goDash(); break;
+ case 'startAccess': S.draft=null;S.fromReview=false;go('chooser');break;
+ case 'toggleDash': S.dashOpen=!S.dashOpen;render();break;
+ case 'dview': S.dash.view=v;render();break;
+ case 'dcat': S.dash.cat=S.dash.cat===v?null:v;render();break;
+ case 'dmenu': S.dash.menu=!S.dash.menu;render();break;
+ case 'dstatus': S.dash.status=v;S.dash.menu=false;render();break;
+ case 'dsort': if(S.dash.sort===v&&v==='date')S.dash.asc=!S.dash.asc;else{S.dash.sort=v;S.dash.asc=false}render();break;
+ case 'viewReq': S.viewId=+el.dataset.id;go('details');break;
+ case 'homeDash': goDash();break;
+ case 'pickType': S.draft=newDraft(v);S.errors={};S.q='';S.showAll=false;S.reviewTab=0;
+  if(v==='individual'){go('sfc');const done=()=>{if(S.screen==='sfc'){S.screen='variant';render()}};const u=document.querySelector('.bar u');
+   if(u&&getComputedStyle(u).animationName!=='none'){u.addEventListener('animationend',()=>setTimeout(done,250),{once:true})}else setTimeout(done,1200)} else go('flow'); break;
+ case 'pickVariant': S.draft.variant=v;S.draft.step=0;go('flow');break;
+ case 'gostep': d.step=+v;S.errors={};render();window.scrollTo(0,0);break;
+ case 'next': {const er=validate(d);S.errors=er;if(Object.keys(er).length){render();const f=document.querySelector('.err,.errmsg');f&&f.scrollIntoView({behavior:'smooth',block:'center'});return}
+   if(S.fromReview){d.step=FLOWS[d.type].steps.length-1}else d.step++;S.q='';render();window.scrollTo(0,0);break;}
+ case 'prev': S.errors={};if(d.step===0){back()}else{d.step--;render();window.scrollTo(0,0)}break;
+ case 'toReview': {const er=validate(d);S.errors=er;if(Object.keys(er).length){render();return}d.step=FLOWS[d.type].steps.length-1;render();window.scrollTo(0,0);break;}
+ case 'rvtab': S.reviewTab=+v;render();break;
+ case 'editStep': d.step=+v;S.fromReview=true;S.errors={};render();window.scrollTo(0,0);break;
+ case 'submit': doSubmit();break;
+ case 'tgl': if(d.auto)delete d.auto[el.dataset.f];d.a[el.dataset.f]=d.a[el.dataset.f]==='Yes'?'No':'Yes';if(d.auto)delete d.auto[el.dataset.f];render();break;
+ case 'chip': {if(el.dataset.f==='accessCat'&&d.a.accessCat!==v){delete d.a.tabular;delete d.a.marts;delete S.errors.tabular;delete S.errors.marts}const f=findField(el.dataset.f);if(f&&f.multi){const a=d.a[f.id]||[];d.a[f.id]=a.includes(v)?a.filter(x=>x!==v):a.concat(v)}else d.a[el.dataset.f]=v;delete S.errors[el.dataset.f];render();break;}
+ case 'dd': S.openDD=S.openDD===el.dataset.f?null:el.dataset.f;render();break;
+ case 'ddopt': {const f=findField(el.dataset.f);if(f.multi){const a=d.a[f.id]||[];d.a[f.id]=a.includes(v)?a.filter(x=>x!==v):a.concat(v)}else{d.a[f.id]=v;S.openDD=null}delete S.errors[f.id];render();break;}
+ case 'ddall': {const f=findField(el.dataset.f);const a=d.a[f.id]||[];d.a[f.id]=a.length===f.options.length?[]:f.options.slice();delete S.errors[f.id];render();break;}
+ case 'crit': S.openCrit[v]=(S.openCrit[v]===false);render();break;
+ case 'refFreq': d.a.refresh.freq=v;render();break;
+ case 'durUnit': d.a.duration.unit=v;render();break;
+ case 'num': {const [o,k]=el.dataset.p.split('.');const n=Math.max(0,(parseInt(d.a[o][k])||0)+(+el.dataset.d));d.a[o][k]=n;render();break;}
+ case 'attest': d.attest=!d.attest;delete S.errors.attest;render();break;
+ case 'appr': {const c=d.approvals.find(x=>x.id===el.dataset.id)||d.reports.find(x=>x.id===el.dataset.id);if(v==='exempt'&&!c.orig)c.orig=c.state;c.state=v;if(v!=='exempt')delete c.orig;if(v==='confirmed')toast('Approval request sent — you can continue while it’s reviewed.');delete S.errors.appr;e.stopPropagation();render();break;}
+ case 'apprOpen': {const c=d.approvals.find(x=>x.id===el.dataset.id);S.apprModal={id:c.id,kind:el.dataset.kind,file:c.state==='uploaded'?c.file:null,date:c.state==='uploaded'?c.expiry:'',reason:c.reason||'',err:{},focus:true};render();break;}
+ case 'apprUndo': {const c=d.approvals.find(x=>x.id===el.dataset.id);c.state=c.orig||'none';delete c.reason;delete c.orig;render();break;}
+ case 'mclose': if(el.classList.contains('modal-bg')&&e.target.closest('[data-stop]'))return;closeApprModal();break;
+ case 'msave': {const M=S.apprModal, c=d.approvals.find(x=>x.id===M.id);M.err={};
+   if(M.kind==='exempt'){const r=(M.reason||'').trim();if(r.length<10){M.err.reason='Please add a short reason (at least 10 characters).';render();return}
+     c.orig=c.orig||c.state;c.state='exempt';c.reason=r;S.apprModal=null;toast(c.name+' marked as exempt.');}
+   else{if(!M.file)M.err.file='Please upload the signed approval.';
+     if(!M.date)M.err.date='Please enter when the approval expires.';else if(M.date<tomorrowISO())M.err.date='The expiry date must be in the future.';
+     if(Object.keys(M.err).length){render();return}
+     M.file.temp=false;c.orig=c.orig||c.state;c.state='uploaded';c.file=M.file;c.expiry=M.date;S.apprModal=null;toast(c.name+' saved. We’ll remind you 30 days before it expires.');}
+   delete S.errors.appr;render();break;}
+ case 'pickReport': d.selReport=el.dataset.id;delete S.errors.report;render();break;
+ case 'clearq': S.q='';render();break;
+ case 'showAll': S.showAll=!S.showAll;render();break;
+ case 'nudge': toast('Reminder sent to your approver.');break;
+ case 'changeAppr': S.modal=`<div class="modal-bg" data-act="closeModal"><div class="modal" data-stop="1"><h3>Change approver</h3><p>If your manager is out, route this request to another approver.</p><label class="lbl">New approver alias</label><input class="inp" id="newAppr" placeholder="Type here"><div class="foot"><button class="btn sec" data-act="closeModal">Cancel</button><button class="btn pri" data-act="saveAppr" data-id="${el.dataset.id}">Save</button></div></div></div>`;render();setTimeout(()=>{const i=document.getElementById('newAppr');i&&i.focus()},0);break;
+ case 'closeModal': if(e.target.closest('[data-stop]')&&el.classList.contains('modal-bg'))return;S.modal=null;render();break;
+ case 'saveAppr': {const val=(document.getElementById('newAppr').value||'').trim();if(!val){document.getElementById('newAppr').classList.add('err');return}const r=S.requests.find(x=>x.id===+el.dataset.id);r.approver=val;save();S.modal=null;render();toast('Approver changed to '+val+'.');break;}
+ case 'editReq': {const r=S.requests.find(x=>x.id===+el.dataset.id);S.draft=JSON.parse(JSON.stringify(r.draft));S.draft.editId=r.id;S.draft.step=0;S.fromReview=true;S.errors={};S.reviewTab=0;go('flow');break;}
+ }
+});
+function goDash(){S.dashOpen=true;S.dash.view='requests';S.hist=[];S.apprModal=null;S.modal=null;go('home',false);setTimeout(()=>{const x=document.querySelector('.dash');if(x){const y=x.getBoundingClientRect().top+window.scrollY-104;window.scrollTo({top:y,behavior:'smooth'})}},50)}
+function closeApprModal(){const M=S.apprModal;if(M&&M.file&&M.file.temp)URL.revokeObjectURL(M.file.url);S.apprModal=null;render()}
+function findField(id){const d=S.draft;for(const fs of formsFor(d))if(fs)for(const f of fs)if(f.id===id)return f}
+let uIdx=-1;
+function showUList(t){
+ const box=document.getElementById('ulist'); if(!box) return;
+ const res=searchPeople(t.value); uIdx=res.length?0:-1;
+ box.innerHTML=res.length?res.map((p,i)=>`<div class="uopt ${i===0?'on':''}" role="option" id="uo${i}" aria-selected="${i===0}" data-alias="${esc(p.alias)}"><span class="av">${esc(p.name.split(' ').map(x=>x[0]).join('').slice(0,2))}</span><span><b>${esc(p.name)}</b><small>${esc(p.alias)} · ${esc(p.title)} · ${esc(p.team)}</small></span></div>`).join(''):`<div class="uempty">No one found for “${esc(t.value)}”. Press Enter to look up this alias.</div>`;
+ box.hidden=false; t.setAttribute('aria-expanded','true'); if(uIdx>=0)t.setAttribute('aria-activedescendant','uo0');
+}
+function hideUList(){const box=document.getElementById('ulist');if(box){box.hidden=true;box.innerHTML=''}const t=document.querySelector('[data-lookup]');if(t){t.setAttribute('aria-expanded','false');t.removeAttribute('aria-activedescendant')}uIdx=-1}
+function moveU(dir){const opts=[...document.querySelectorAll('#ulist .uopt')];if(!opts.length)return;uIdx=(uIdx+dir+opts.length)%opts.length;opts.forEach((o,i)=>{o.classList.toggle('on',i===uIdx);o.setAttribute('aria-selected',i===uIdx)});const t=document.querySelector('[data-lookup]');t&&t.setAttribute('aria-activedescendant','uo'+uIdx);opts[uIdx].scrollIntoView({block:'nearest'})}
+function pickU(alias){hideUList();lookupUser(alias);setTimeout(()=>{const n=document.querySelector('[data-f=user]');n&&n.focus()},0)}
+app.addEventListener('mousedown',e=>{const o=e.target.closest('.uopt');if(o){e.preventDefault();pickU(o.dataset.alias)}});
+app.addEventListener('focusin',e=>{if(e.target.dataset.lookup&&!(S.draft&&S.draft.auto&&S.draft.auto.user))showUList(e.target)});
+app.addEventListener('focusout',e=>{const t=e.target;if(!t.dataset.lookup)return;setTimeout(()=>{hideUList();const d=S.draft;if(!d||(d.auto&&d.auto.user)||S.screen!=='flow')return;const v=t.value.trim().toLowerCase();const p=PEOPLE.find(x=>x.alias===v||x.name.toLowerCase()===v);if(p)lookupUser(p.alias)},120)});
+app.addEventListener('input',e=>{
+ const t=e.target, d=S.draft;
+ if(t.dataset.lookup&&d){d.a.user=t.value;if(d.auto&&d.auto.user){delete d.auto.user;t.classList.remove('auto')}showUList(t);return}
+ if(t.dataset.m&&S.apprModal){S.apprModal[t.dataset.m]=t.value;if(S.apprModal.err&&S.apprModal.err[t.dataset.m]){delete S.apprModal.err[t.dataset.m];t.classList.remove('err');const m=t.nextElementSibling;m&&m.classList.contains('errmsg')&&m.remove()}return}
+ if(t.dataset.q){S.q=t.value;const pos=t.selectionStart;render();const n=document.querySelector('[data-q]');n.focus();n.setSelectionRange(pos,pos);return}
+ if(!d) return;
+ if(t.dataset.f){d.a[t.dataset.f]=t.value;if(d.auto&&d.auto[t.dataset.f]){delete d.auto[t.dataset.f];t.classList.remove('auto');const tg=t.closest('.fld').querySelector('.autotag');tg&&tg.remove()}if(S.errors[t.dataset.f]){delete S.errors[t.dataset.f];t.classList.remove('err');const w=t.closest('.ta-wrap');w&&w.classList.remove('err');const m=t.closest('.fld').querySelector('.errmsg');m&&m.remove()}
+  const wc=document.querySelector(`[data-wc="${t.dataset.f}"]`);if(wc){const f=findField(t.dataset.f);const w=words(t.value);wc.textContent=`${w} / ${f.min} word min`;wc.classList.toggle('ok',w>=f.min)}}
+ if(t.dataset.num){const [o,k]=t.dataset.num.split('.');d.a[o][k]=t.value.replace(/\D/g,'')}
+});
+app.addEventListener('change',e=>{const t=e.target;if(t.dataset.lookup)return;if(t.id==='mfile'&&t.files[0])setModalFile(t.files[0]);if(t.dataset.m&&S.apprModal)S.apprModal[t.dataset.m]=t.value});
+app.addEventListener('dragover',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();z.classList.add('over')}});
+app.addEventListener('dragleave',e=>{const z=e.target.closest('[data-drop]');z&&z.classList.remove('over')});
+app.addEventListener('drop',e=>{const z=e.target.closest('[data-drop]');if(z){e.preventDefault();setModalFile(e.dataTransfer.files[0])}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.apprModal)closeApprModal()});
+app.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&e.target.dataset.act==='pickReport'){e.preventDefault();const id=e.target.dataset.id;e.target.click();setTimeout(()=>{const n=document.querySelector(`.rc[data-id="${id}"]`);n&&n.focus()},0);return}
+ if(e.target.dataset.lookup){
+  const open=document.getElementById('ulist')&&!document.getElementById('ulist').hidden;
+  if(e.key==='ArrowDown'){e.preventDefault();open?moveU(1):showUList(e.target);return}
+  if(e.key==='ArrowUp'){e.preventDefault();moveU(-1);return}
+  if(e.key==='Escape'){hideUList();return}
+  if(e.key==='Enter'){e.preventDefault();const o=document.querySelectorAll('#ulist .uopt')[uIdx];if(open&&o){pickU(o.dataset.alias)}else if(e.target.value.trim()){pickU(null)}return}
+ }if((e.key===' '||e.key==='Enter')&&e.target.dataset.drop){e.preventDefault();document.getElementById('mfile').click();return}if((e.key===' '||e.key==='Enter')&&e.target.dataset.act==='attest'){e.preventDefault();e.target.click()}});
+render();
+})();
+</script>
+</body>
+</html>
