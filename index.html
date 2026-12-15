@@ -567,7 +567,7 @@ const REP_DETAILS=[userHead,
 ];
 const REP_JUST=[F.head('Business Justification','Approvers read this to decide. Be specific about the pipeline or app, the data it reads, and who sees the results.'),
  F.ta('q1','What will you use this report for?',{covers:['Your team and role','The decision or task the report supports',"How often you'll use it"],example:'“Data scientist on the DAAI team. I need the Commercial dashboard to track ticket trends weekly while building the churn model my manager assigned for Q4.”'}),
- F.text('bizPart','Which part of the business does your work support?'),
+ F.dd('bizPart','Which part of the business does your work support?',['Option 1','Option 2','Option 3','Option 4'],{multi:false,keepDropdown:true}),
  F.ta('q3','Anything the approver should know?',{covers:['Deadlines or time-sensitive needs','Related access you already have or have requested','Anything unusual about this request'],example:'“I need access by Dec 20 to prepare the Q4 business review. I already have viewer access to the Partner Perspective Tool through the same security group.”'},{req:false,min:0})
 ];
 const LOREM='Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.';
@@ -604,7 +604,7 @@ const FLOWS={
    info:[['Step 1 of 4 · Approval Check','Upload proof for each required approval and enter when it expires.'],['Step 2 of 4 (Detail)','Confirm your identity.'],['Step 3 of 4 (Business Justification)','Explain the business need and expected outcome.'],['Step 4 of 4 (Review)','Check everything, then submit. Your manager is notified right away.']],
    forms:[null,SYS_DETAILS,SYS_JUST],sample:'Account managers in the Commercial segment cannot see churn risk until a customer has already reduced usage. Our team is building a weekly churn model that flags at-risk accounts early. The model runs in an Azure Data Factory pipeline that needs to read support ticket history and product usage tables from UDP every night, which no existing report or shared dataset provides at the detail we need.'}
 };
-[IND_NEW_DETAILS,IND_EX_DETAILS,SYS_DETAILS,SYS_JUST,REP_DETAILS,REP_JUST,IND_JUST].forEach(fs=>fs.forEach(f=>{if(f.t==='dd'&&f.options.length<=4)f.t='chips'}));
+[IND_NEW_DETAILS,IND_EX_DETAILS,SYS_DETAILS,SYS_JUST,REP_DETAILS,REP_JUST,IND_JUST].forEach(fs=>fs.forEach(f=>{if(f.t==='dd'&&f.options.length<=4&&!f.keepDropdown)f.t='chips'}));
 /* Sample directory used to auto-fill profile fields (prototype data) */
 const PEOPLE=[
  {alias:'priyap',name:'Priya Patel',title:'Senior Data Scientist',persona:'Data Scientist',team:'DAAI Analytics',sbu:'Commercial',fteMgr:'alexk',malaOrg:'Yes'},
@@ -912,7 +912,7 @@ function validate(d){
   if(!f.req||!visible(f,d.a)) return;
   const v=d.a[f.id];
   if(f.t==='text'&&!(v||'').trim()) e[f.id]='This field is required.';
-  if(f.t==='dd'&&(!v||(Array.isArray(v)&&!v.length))) e[f.id]='Select at least one option.';
+  if(f.t==='dd'&&(!v||(Array.isArray(v)&&!v.length))) e[f.id]=f.multi?'Select at least one option.':'Please choose an option.';
   if(f.t==='chips'&&(!v||(Array.isArray(v)&&!v.length))) e[f.id]='Choose an option.';
   if(f.t==='ta'&&words(v)<f.min) e[f.id]=`Please write at least ${f.min} words (${words(v)} so far).`;
  });
