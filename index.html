@@ -570,6 +570,8 @@ const REP_JUST=[F.head('Business Justification','Approvers read this to decide. 
  F.dd('bizPart','Which part of the business does your work support?',['Option 1','Option 2','Option 3','Option 4'],{multi:false,keepDropdown:true}),
  F.ta('q3','Anything the approver should know?',{covers:['Deadlines or time-sensitive needs','Related access you already have or have requested','Anything unusual about this request'],example:'“I need access by Dec 20 to prepare the Q4 business review. I already have viewer access to the Partner Perspective Tool through the same security group.”'},{req:false,min:0})
 ];
+// Word minimums for long answers: 20 words in Individual and Report Access, 50 in MI/SPN (the default)
+IND_JUST.concat(REP_JUST).forEach(f=>{if(f.t==='ta'&&f.min)f.min=20});
 const LOREM='Lorem ipsum dolor sit amet consectetur adipiscing elit. Quisque faucibus ex sapien vitae pellentesque sem placerat. In id cursus mi pretium tellus duis convallis. Tempus leo eu aenean sed diam urna tempor. Pulvinar vivamus fringilla lacus nec metus bibendum egestas. Iaculis massa nisl malesuada lacinia integer nunc posuere. Ut hendrerit semper vel class aptent taciti sociosqu. Ad litora torquent per conubia nostra inceptos himenaeos.';
 
 /* approvals shown on Approval Check / Report Selection */
